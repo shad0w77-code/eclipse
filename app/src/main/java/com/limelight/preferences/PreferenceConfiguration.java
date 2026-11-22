@@ -726,6 +726,23 @@ private static int getFramePacingValue(Context context) {
      * resolution and the highest refresh rate that resolution supports.
      */
     public static final String PCCLOUD_PRESET_PREF_STRING = "pccloud_preset";
+    public static final String PCCLOUD_LATENCY_MODE_PREF_STRING = "pccloud_latency_mode";
+
+    /**
+     * balanced | responsive | warp2 | warp4. Without a saved choice, derive it from the old
+     * options (LFR checkbox and the Warp entries of "frame pacing") so upgrades keep behaving.
+     */
+    public static String getLatencyMode(SharedPreferences prefs) {
+        String mode = prefs.getString(PCCLOUD_LATENCY_MODE_PREF_STRING, null);
+        if (mode != null) {
+            return mode;
+        }
+        String pacing = prefs.getString(FRAME_PACING_PREF_STRING, "");
+        if (pacing.equals("warp2")) return "warp4";
+        if (pacing.equals("warp")) return "warp2";
+        if (prefs.getBoolean(LOW_LATENCY_FRAME_BALANCE_PREF_STRING, false)) return "responsive";
+        return "balanced";
+    }
 
     /** Native (largest) display mode as {width, height, maxFps}, or null if unknown. */
     static int[] getNativeMode(Context context) {
@@ -981,6 +998,27 @@ private static int getFramePacingValue(Context context) {
             config.framePacingWarpFactor = 2;
         } else if (warpFactorStr.equals("warp2")) {
             config.framePacingWarpFactor = 4;
+        }
+
+        // PC Cloud "latency mode" replaces "frame pacing" + LFR, which Game.java partly ignored
+        // (it always forces balanced pacing). Only the two knobs that really act are set here.
+        switch (getLatencyMode(prefs)) {
+            case "responsive":
+                config.preferLowerDelays = true;
+                config.framePacingWarpFactor = 0;
+                break;
+            case "warp2":
+                config.preferLowerDelays = true;
+                config.framePacingWarpFactor = 2;
+                break;
+            case "warp4":
+                config.preferLowerDelays = true;
+                config.framePacingWarpFactor = 4;
+                break;
+            default: // balanced
+                config.preferLowerDelays = false;
+                config.framePacingWarpFactor = 0;
+                break;
         }
 
         config.analogStickForScrolling = getAnalogStickForScrollingValue(context);

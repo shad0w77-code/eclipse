@@ -110,6 +110,8 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         picture.addView(label("FPS"));
         picture.addView(fpsSegments());
         picture.addView(bitrateSlider());
+        picture.addView(label("Latência"));
+        picture.addView(latencySegments());
         if (supportsHdr()) {
             picture.addView(switchRow("HDR", K_HDR, false, true));
         }
@@ -287,6 +289,31 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
             ((TextView) ((LinearLayout) hero).getChildAt(0)).setText(
                     String.format(Locale.US, "%s · %s fps · %d Mbps", res, prefs.getString(K_FPS, "60"), mbps));
         }
+    }
+
+    private View latencySegments() {
+        String[] values = {"balanced", "responsive", "warp2", "warp4"};
+        String[] labels = {"Equilibrado", "Responsivo", "Warp 2×", "Warp 4×"};
+        String[] hints = {
+                "Sincroniza com a tela. Mais liso, um pouco mais de atraso.",
+                "Mostra o quadro mais novo assim que chega. Menos atraso.",
+                "Pede ao PC o dobro do fps e mostra o mais recente. Menos atraso, mais carga no PC e na rede.",
+                "Pede ao PC 4× o fps. O menor atraso, mas só se o PC e a rede aguentarem.",
+        };
+        String current = PreferenceConfiguration.getLatencyMode(prefs);
+        int idx = 0;
+        for (int i = 0; i < values.length; i++) if (values[i].equals(current)) idx = i;
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(segmented(labels, idx, i -> {
+            prefs.edit().putString(PreferenceConfiguration.PCCLOUD_LATENCY_MODE_PREF_STRING, values[i]).apply();
+            render();
+        }));
+        TextView hint = text(hints[idx], 12, MUTED, false);
+        hint.setPadding(dp(2), 0, 0, dp(8));
+        box.addView(hint);
+        return box;
     }
 
     private View overlaySegments() {

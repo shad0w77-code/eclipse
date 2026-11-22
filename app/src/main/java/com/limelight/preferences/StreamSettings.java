@@ -365,6 +365,8 @@ public class StreamSettings extends AppCompatActivity {
                 "checkbox_full_range", "checkbox_reduce_refresh_rate", "checkbox_unlock_fps",
                 "checkbox_small_icon_mode", "checkbox_enforce_display_mode", "custom_refresh_rate",
                 "edit_diy_bitrate", "seekbar_resolution_scale_factor",
+                // replaced by "Latência" (pccloud_latency_mode) on the main settings screen
+                "frame_pacing", "pref_low_latency_frame_balance",
         };
 
         // Sections that PcCloudSettingsActivity already shows; hidden when opened as "Advanced"
