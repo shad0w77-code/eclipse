@@ -894,15 +894,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     // PC Cloud: with a single paired PC, skip the PC list and open its games right away
-    // (setting "Abrir direto no PC"). Only once per app start, so B (back) still reaches the list.
+    // (setting "Abrir direto no PC"). Back from the games then leaves the app; if the PC is
+    // unreachable the games screen reopens this list with EXTRA_SHOW_PC_LIST.
     public static final String PREF_OPEN_SINGLE_PC = "pccloud_open_single_pc";
-    private static boolean singlePcOpened;
+    public static final String EXTRA_SHOW_PC_LIST = "pccloud_show_pc_list";
 
     private void openSinglePcDirectly() {
-        if (singlePcOpened) {
+        if (getIntent().getBooleanExtra(EXTRA_SHOW_PC_LIST, false)) {
             return;
         }
-        singlePcOpened = true;
         if (!android.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getBoolean(PREF_OPEN_SINGLE_PC, true)) {
             return;
@@ -923,8 +923,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         i.putExtra(AppView.UUID_EXTRA, pc.uuid);
         i.putExtra(AppView.NEW_PAIR_EXTRA, false);
         i.putExtra(AppView.SHOW_HIDDEN_APPS_EXTRA, false);
+        i.putExtra(AppView.EXTRA_OPENED_DIRECTLY, true);
         startActivity(i);
         overridePendingTransition(0, 0);
+        finish();
     }
 
     @Override

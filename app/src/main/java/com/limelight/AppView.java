@@ -59,6 +59,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private AppGridAdapter appGridAdapter;
     // PC Cloud: TV home layout (big cards, quick settings, controller hints)
     private boolean tvHome;
+    public static final String EXTRA_OPENED_DIRECTLY = "pccloud_opened_directly";
     private com.limelight.ui.PcCloudTvHome tvHomeUi;
     private AbsListView appListView;
     private String uuidString;
@@ -222,6 +223,12 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                         public void run() {
                             // Display a toast to the user and quit the activity
                             Toast.makeText(AppView.this, R.string.lost_connection, Toast.LENGTH_SHORT).show();
+                            if (getIntent().getBooleanExtra(EXTRA_OPENED_DIRECTLY, false)) {
+                                // Opened straight from the launcher: show the PC list (wake, pair...)
+                                Intent pcList = new Intent(AppView.this, PcView.class);
+                                pcList.putExtra(PcView.EXTRA_SHOW_PC_LIST, true);
+                                startActivity(pcList);
+                            }
                             finish();
                         }
                     });
@@ -309,7 +316,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         UiHelper.setLocale(this);
 
-        tvHome = isTvDevice();
+        // PC Cloud: the big-card home is used on phones too (landscape only)
+        tvHome = true;
         setContentView(tvHome ? R.layout.activity_app_view_tv : R.layout.activity_app_view);
 
         // Allow floating expanded PiP overlays while browsing apps
@@ -821,7 +829,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
             }
         });
-        UiHelper.applyStatusBarPadding(listView);
+        if (!tvHome) {
+            UiHelper.applyStatusBarPadding(listView);
+        }
         registerForContextMenu(listView);
         listView.requestFocus();
     }

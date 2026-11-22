@@ -90,6 +90,7 @@
 
         <activity
             android:name=".PcView"
+            android:screenOrientation="sensorLandscape"
             android:exported="true"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
@@ -130,6 +131,7 @@
         </activity>
         <activity
             android:name=".AppView"
+            android:screenOrientation="sensorLandscape"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
@@ -165,6 +167,7 @@
         <!-- PC Cloud: settings home (chips, switches, sliders); "Advanced" opens StreamSettings -->
         <activity
             android:name=".preferences.PcCloudSettingsActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false"
             android:label="Configurações"
             android:theme="@style/AppTheme"
@@ -172,12 +175,14 @@
         <!-- PC Cloud: animated real streaming test (talks to tools/host/pccloud-helper.ps1) -->
         <activity
             android:name=".preferences.PcCloudNetTestActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false"
             android:label="Teste de streaming"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity
             android:name=".preferences.StreamSettings"
+            android:screenOrientation="sensorLandscape"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
@@ -189,6 +194,7 @@
         </activity>
         <activity
             android:name=".preferences.AddComputerManually"
+            android:screenOrientation="sensorLandscape"
             android:exported="true"
             android:resizeableActivity="true"
             android:windowSoftInputMode="stateVisible"
@@ -242,6 +248,7 @@
 
         <activity
             android:name=".HelpActivity"
+            android:screenOrientation="sensorLandscape"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
