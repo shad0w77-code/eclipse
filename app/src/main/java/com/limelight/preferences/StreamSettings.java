@@ -347,37 +347,13 @@ public class StreamSettings extends AppCompatActivity {
                 return;
             }
             testPref.setOnPreferenceClickListener(preference -> {
-                android.content.Context ctx = requireContext();
-                android.widget.Toast.makeText(ctx, R.string.pccloud_device_test_running, android.widget.Toast.LENGTH_SHORT).show();
-                new Thread(() -> {
-                    PcCloudDeviceTest.Result result = PcCloudDeviceTest.run(ctx);
-                    android.app.Activity act = getActivity();
-                    if (act == null) {
-                        return;
-                    }
-                    act.runOnUiThread(() -> {
-                        if (act.isFinishing()) {
-                            return;
-                        }
-                        new android.app.AlertDialog.Builder(act)
-                                .setTitle(R.string.pccloud_device_test_result_title)
-                                .setMessage(result.report)
-                                .setPositiveButton(R.string.pccloud_apply, (d, w) -> {
-                                    PreferenceManager.getDefaultSharedPreferences(act).edit()
-                                            .putString(PreferenceConfiguration.RESOLUTION_PREF_STRING, result.width + "x" + result.height)
-                                            .putString(PreferenceConfiguration.FPS_PREF_STRING, Integer.toString(result.fps))
-                                            .putInt(PreferenceConfiguration.BITRATE_PREF_STRING, result.bitrateKbps)
-                                            .putString(PreferenceConfiguration.PCCLOUD_PRESET_PREF_STRING, "custom")
-                                            .apply();
-                                    ((StreamSettings) act).reloadSettings();
-                                })
-                                .setNegativeButton(R.string.pccloud_cancel, null)
-                                .show();
-                    });
-                }).start();
+                // Real streaming test (needs the PC Cloud Helper on the PC); falls back to the
+                // device-only recommendation inside the test screen when the PC doesn't answer
+                startActivityForResult(new android.content.Intent(requireContext(), PcCloudNetTestActivity.class), 4210);
                 return true;
             });
         }
+
 
         // PC Cloud: one-tap quality profiles that set resolution, frame rate and bitrate together
         private void setupQualityPresets() {
@@ -1070,6 +1046,13 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            // PC Cloud: streaming test applied a recommendation -> refresh the visible values
+            if (requestCode == 4210) {
+                if (resultCode == Activity.RESULT_OK && getActivity() != null) {
+                    ((StreamSettings) getActivity()).reloadSettings();
+                }
+                return;
+            }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
                     Uri uri = data.getData();

@@ -162,6 +162,13 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@style/ExternalDisplayControllerTheme"/>
+        <!-- PC Cloud: animated real streaming test (talks to tools/host/pccloud-helper.ps1) -->
+        <activity
+            android:name=".preferences.PcCloudNetTestActivity"
+            android:exported="false"
+            android:label="Teste de streaming"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity
             android:name=".preferences.StreamSettings"
             android:resizeableActivity="true"
