@@ -7,6 +7,23 @@ android {
 
     namespace 'com.limelight'
 
+    // PC Cloud release signing: key/keystore.properties + key/*.jks (both git-ignored)
+    def releaseKeyProps = new Properties()
+    def releaseKeyFile = rootProject.file('key/keystore.properties')
+    if (releaseKeyFile.exists()) {
+        releaseKeyFile.withInputStream { releaseKeyProps.load(it) }
+    }
+    signingConfigs {
+        if (releaseKeyFile.exists()) {
+            pccloudRelease {
+                storeFile rootProject.file('key/' + releaseKeyProps['storeFile'])
+                storePassword releaseKeyProps['storePassword']
+                keyAlias releaseKeyProps['keyAlias']
+                keyPassword releaseKeyProps['keyPassword']
+            }
+        }
+    }
+
     defaultConfig {
         minSdk 21
         targetSdk 34
@@ -95,10 +112,10 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".noirdebug"
-            resValue "string", "app_label", "Diana"
-            resValue "string", "app_label_root", "Diana (Root)"
-            resValue "string", "app_label_game", "Diana (Game)"
+            applicationIdSuffix ".pccloud.debug"
+            resValue "string", "app_label", "PC Cloud"
+            resValue "string", "app_label_root", "PC Cloud (Root)"
+            resValue "string", "app_label_game", "PC Cloud (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -134,13 +151,17 @@ android {
             // is to please change the applicationId before you publish.
             //
             // TL;DR: Leave the following line alone!
-            applicationIdSuffix ".noir"
-            resValue "string", "app_label", "Artemis"
-            resValue "string", "app_label_root", "Artemis (Root)"
-            resValue "string", "app_label_game", "Artemis (Game)"
+            // PC Cloud: own application ID so it never collides with the official Artemis build
+            applicationIdSuffix ".pccloud"
+            resValue "string", "app_label", "PC Cloud"
+            resValue "string", "app_label_root", "PC Cloud (Root)"
+            resValue "string", "app_label_game", "PC Cloud (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (signingConfigs.findByName('pccloudRelease') != null) {
+                signingConfig signingConfigs.pccloudRelease
+            }
         }
     }
 

@@ -182,6 +182,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private String minDecodeTimeFullLog = "";
 
     private long lastNetDataNum;
+
+    // PC Cloud overlay: per-window frame pacing and bandwidth tracking
+    private long pcLastArrivalMs;
+    private int pcMaxGapMs;
+    private int pcStutters;
+    private long pcLastNetBytes;
+    private long pcLastNetTimeMs;
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 2;
     private long lastRenderedFrameTimeNanos;
@@ -1740,6 +1747,46 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
+    private PcCloudStats buildPcCloudStats(VideoStats lastTwo, VideoStatsFps fps, float decodeTimeMs, long rttInfo) {
+        PcCloudStats s = new PcCloudStats();
+        s.fps = fps.totalFps;
+        s.targetFps = prefs.fps;
+        s.rttMs = (int) (rttInfo >> 32);
+        s.rttVarianceMs = (int) rttInfo;
+        if (lastTwo.framesWithHostProcessingLatency > 0) {
+            s.hostLatencyMs = (float) lastTwo.totalHostProcessingLatency / 10 / lastTwo.framesWithHostProcessingLatency;
+        }
+        s.decodeMs = decodeTimeMs;
+        s.lossPct = lastTwo.totalFrames > 0 ? (float) lastTwo.framesLost / lastTwo.totalFrames * 100 : 0;
+        s.stutters = pcStutters;
+        s.maxFrameGapMs = pcMaxGapMs;
+        s.targetBitrateMbps = prefs.bitrate / 1000f;
+        s.resolution = initialWidth + "x" + initialHeight;
+        if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_H264) != 0) {
+            s.codec = "H.264";
+        } else if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_H265) != 0) {
+            s.codec = "HEVC";
+        } else if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_AV1) != 0) {
+            s.codec = "AV1";
+        } else {
+            s.codec = "?";
+        }
+        if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_10BIT) != 0) {
+            s.codec += " 10-bit";
+        }
+
+        long rx = TrafficStatsHelper.getPackageRxBytes(Process.myUid());
+        long nowMs = SystemClock.uptimeMillis();
+        if (rx != TrafficStats.UNSUPPORTED) {
+            if (pcLastNetTimeMs != 0 && nowMs > pcLastNetTimeMs) {
+                s.bitrateMbps = (rx - pcLastNetBytes) * 8f / (nowMs - pcLastNetTimeMs) / 1000f;
+            }
+            pcLastNetBytes = rx;
+            pcLastNetTimeMs = nowMs;
+        }
+        return s;
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public int submitDecodeUnit(byte[] decodeUnitData, int decodeUnitLength, int decodeUnitType,
@@ -1758,6 +1805,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             activeWindowVideoStats.framesLost += frameNumber - lastFrameNumber - 1;
             activeWindowVideoStats.totalFrames += frameNumber - lastFrameNumber - 1;
             activeWindowVideoStats.frameLossEvents++;
+        }
+
+        // PC Cloud: measure the gap between consecutive frame arrivals to detect stutters
+        if (frameNumber != lastFrameNumber) {
+            long nowMs = SystemClock.uptimeMillis();
+            if (pcLastArrivalMs != 0) {
+                int gapMs = (int) (nowMs - pcLastArrivalMs);
+                float expectedMs = prefs.fps > 0 ? 1000f / prefs.fps : 16.7f;
+                pcMaxGapMs = Math.max(pcMaxGapMs, gapMs);
+                // Wi-Fi delivers frames in small bursts, so only count pauses long enough to be
+                // visible: at least 3 frame intervals and never less than ~2 frames at 60 fps.
+                if (gapMs > Math.max(expectedMs * 3, 34f)) {
+                    pcStutters++;
+                }
+            }
+            pcLastArrivalMs = nowMs;
         }
 
         // Reset CSD data for each IDR frame
@@ -1878,6 +1941,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 String fullLog = sb.toString();
                 if(prefs.enablePerfOverlay) {
                     perfListener.onPerfUpdate(fullLog);
+                    perfListener.onPcCloudStats(buildPcCloudStats(lastTwo, fps, decodeTimeMs, rttInfo));
                 }
                 // Best latency is only met at requested highest fps, rest can be ignored
                 Boolean targetFpsMatched = ((int) fps.totalFps == (int) prefs.fps);
@@ -1886,6 +1950,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     minDecodeTimeFullLog = fullLog;
                 }
             }
+            pcMaxGapMs = 0;
+            pcStutters = 0;
             globalVideoStats.add(activeWindowVideoStats);
             lastWindowVideoStats.copy(activeWindowVideoStats);
             activeWindowVideoStats.clear();

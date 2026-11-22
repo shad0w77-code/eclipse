@@ -230,6 +230,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private TextView performanceOverlayBig;
 
+    // PC Cloud overlay (replaces the Lite/Big text overlays when the perf overlay is enabled)
+    private static final String PCCLOUD_LEVEL_PREF = "pccloud_overlay_level";
+    private TextView pcCloudOverlayText;
+    private com.limelight.binding.video.PcCloudOverlay pcCloudOverlay;
+    private int pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT;
+
     private MediaCodecDecoderRenderer decoderRenderer;
     private boolean reportedCrash;
 
@@ -523,6 +529,22 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
+        pcCloudOverlayText = findViewById(R.id.pcCloudOverlay);
+        pcCloudOverlay = new com.limelight.binding.video.PcCloudOverlay(this);
+        pcCloudLevel = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getInt(PCCLOUD_LEVEL_PREF, com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT);
+        pcCloudOverlayText.setOnClickListener(v -> {
+            pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.nextLevel(pcCloudLevel);
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putInt(PCCLOUD_LEVEL_PREF, pcCloudLevel).apply();
+            applyPcCloudLevelLayout();
+        });
+        pcCloudOverlayText.setOnLongClickListener(v -> {
+            showGameMenu(null);
+            return true;
+        });
+        applyPcCloudLevelLayout();
+
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -633,14 +655,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Check if the user has enabled performance stats overlay
         if (prefConfig.enablePerfOverlay) {
             performanceOverlayView.setVisibility(View.VISIBLE);
-            if (prefConfig.enablePerfOverlayLite) {
-                performanceOverlayLite.setVisibility(View.VISIBLE);
-                if(prefConfig.enablePerfOverlayLiteDialog){
-                    performanceOverlayLite.setOnClickListener(v -> showGameMenu(null));
-                }
-            } else {
-                performanceOverlayBig.setVisibility(View.VISIBLE);
-            }
+            // PC Cloud: our overlay replaces the original Lite/Big text views
+            pcCloudOverlayText.setVisibility(View.VISIBLE);
             if (prefConfig.enablePerfOverlayBottom) {
                 //performanceOverlayView.getLayoutParams().layout_gravity = Gravity.BOTTOM;
                 FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) performanceOverlayView.getLayoutParams();
@@ -3943,6 +3959,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     @Override
+    public void onPcCloudStats(final com.limelight.binding.video.PcCloudStats stats) {
+        runOnUiThread(() -> pcCloudOverlayText.setText(pcCloudOverlay.render(stats, pcCloudLevel)));
+    }
+
+    // Minimal and detailed sit in the top-right corner; compact is centered along the top edge
+    private void applyPcCloudLevelLayout() {
+        android.widget.LinearLayout.LayoutParams params =
+                (android.widget.LinearLayout.LayoutParams) pcCloudOverlayText.getLayoutParams();
+        params.gravity = pcCloudLevel == com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT
+                ? Gravity.CENTER_HORIZONTAL : Gravity.END;
+        pcCloudOverlayText.setLayoutParams(params);
+    }
+
+    @Override
     public void onPerfUpdate(final String text) {
         runOnUiThread(new Runnable() {
             @Override
@@ -4211,11 +4241,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         prefConfig.enablePerfOverlay = !prefConfig.enablePerfOverlay;
         if (prefConfig.enablePerfOverlay) {
             performanceOverlayView.setVisibility(View.VISIBLE);
-            if(prefConfig.enablePerfOverlayLite){
-                performanceOverlayLite.setVisibility(View.VISIBLE);
-            }else{
-                performanceOverlayBig.setVisibility(View.VISIBLE);
-            }
+            pcCloudOverlayText.setVisibility(View.VISIBLE);
         } else {
             performanceOverlayView.setVisibility(View.GONE);
         }
