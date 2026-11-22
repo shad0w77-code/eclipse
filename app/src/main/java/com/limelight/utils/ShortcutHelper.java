@@ -166,6 +166,10 @@ public class ShortcutHelper {
      * Center-crop the art to a square and place it inside that safe zone on a dark backdrop.
      */
     private static Bitmap fitIntoAdaptiveIcon(Bitmap art) {
+        // Box art is decoded as a HARDWARE bitmap, which a software Canvas can't draw from
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && art.getConfig() == Bitmap.Config.HARDWARE) {
+            art = art.copy(Bitmap.Config.ARGB_8888, false);
+        }
         final int size = 432; // 108dp at xxxhdpi
         final int inner = (int) (size * 0.70f);
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -186,9 +190,16 @@ public class ShortcutHelper {
         if (sm.isRequestPinShortcutSupported()) {
             Icon appIcon;
 
+            appIcon = null;
             if (iconBits != null) {
-                appIcon = Icon.createWithAdaptiveBitmap(fitIntoAdaptiveIcon(iconBits));
-            } else {
+                try {
+                    appIcon = Icon.createWithAdaptiveBitmap(fitIntoAdaptiveIcon(iconBits));
+                } catch (RuntimeException e) {
+                    // Never let a box-art problem crash the app; fall back to the default icon
+                    e.printStackTrace();
+                }
+            }
+            if (appIcon == null) {
                 appIcon = Icon.createWithResource(context, R.mipmap.ic_pc_scut);
             }
 
