@@ -53,8 +53,8 @@ public class PcCloudTvHome {
 
         TextView hints = activity.findViewById(R.id.tvHints);
         String k = "<font color='#22D3EE'><b>%s</b></font> %s&nbsp;&nbsp;&nbsp;&nbsp;";
-        hints.setText(Html.fromHtml(String.format(k, "A", "jogar") + String.format(k, "B", "voltar")
-                + String.format(k, "Y", "opções do jogo") + String.format(k, "Start", "configurações")));
+        hints.setText(Html.fromHtml(String.format(k, "A", "Confirmar") + String.format(k, "B", "Voltar")
+                + String.format(k, "Y", "Opções") + String.format(k, "Start", "Configurações")));
         refresh();
     }
 

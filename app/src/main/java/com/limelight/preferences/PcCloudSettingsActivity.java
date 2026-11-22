@@ -132,6 +132,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         content.addView(ctl);
 
         LinearLayout more = card();
+        more.addView(switchRow("Abrir direto no PC (quando só há um)", com.limelight.PcView.PREF_OPEN_SINGLE_PC, true, true));
         more.addView(navRow("Avançado", "Mais opções", v -> {
             Intent i = new Intent(this, StreamSettings.class);
             i.putExtra(StreamSettings.EXTRA_ADVANCED_ONLY, true);

@@ -290,6 +290,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         pcGridAdapter = new PcGridAdapter(this, PreferenceConfiguration.readPreferences(this));
 
         initializeViews();
+
+        openSinglePcDirectly();
     }
 
     private void startComputerUpdates() {
@@ -889,24 +891,40 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
-
-        maybeOpenTvHome(details);
     }
 
-    // PC Cloud: on TV, go straight to the game home when there is just one paired PC online.
-    // Only once per app start, so B (back) from the games still reaches the PC list.
-    private static boolean tvHomeOpened;
+    // PC Cloud: with a single paired PC, skip the PC list and open its games right away
+    // (setting "Abrir direto no PC"). Only once per app start, so B (back) still reaches the list.
+    public static final String PREF_OPEN_SINGLE_PC = "pccloud_open_single_pc";
+    private static boolean singlePcOpened;
 
-    private void maybeOpenTvHome(ComputerDetails details) {
-        if (tvHomeOpened || pcGridAdapter.getCount() != 1
-                || !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) {
+    private void openSinglePcDirectly() {
+        if (singlePcOpened) {
             return;
         }
-        if (details.state != ComputerDetails.State.ONLINE || details.pairState != PairState.PAIRED) {
+        singlePcOpened = true;
+        if (!android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(PREF_OPEN_SINGLE_PC, true)) {
             return;
         }
-        tvHomeOpened = true;
-        doAppList(details, false, false);
+        java.util.List<ComputerDetails> all;
+        com.limelight.computers.ComputerDatabaseManager db = new com.limelight.computers.ComputerDatabaseManager(this);
+        try {
+            all = db.getAllComputers();
+        } finally {
+            db.close();
+        }
+        if (all.size() != 1 || all.get(0).serverCert == null) {
+            return;
+        }
+        ComputerDetails pc = all.get(0);
+        Intent i = new Intent(this, AppView.class);
+        i.putExtra(AppView.NAME_EXTRA, pc.name);
+        i.putExtra(AppView.UUID_EXTRA, pc.uuid);
+        i.putExtra(AppView.NEW_PAIR_EXTRA, false);
+        i.putExtra(AppView.SHOW_HIDDEN_APPS_EXTRA, false);
+        startActivity(i);
+        overridePendingTransition(0, 0);
     }
 
     @Override
