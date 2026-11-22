@@ -747,6 +747,8 @@
     <string name="pccloud_about_title">About PC Cloud</string>
     <string name="pccloud_about_summary">PC Cloud is based on Moonlight (moonlight-stream) and Artemis (ClassicOldSong), licensed under GPL-3.0. Source code of this build is available on request.</string>
     <string name="pccloud_menu_drawer_app">Create app in app drawer</string>
+    <string name="pccloud_menu_tv_library">Add to TV app library</string>
+    <string name="pccloud_tv_app_marked">%1$s marked. On the PC, run tools\make-game-apps.ps1 -Serial %2$s:5555 to install it.</string>
     <string name="pccloud_drawer_app_marked">%1$s marked. Connect the phone to the PC and run tools\\make-game-apps.ps1 to install it.</string>
     <string name="pccloud_drawer_app_failed">Could not prepare the app for the drawer</string>
     <string name="pccloud_menu_rivatuner">Open/close RivaTuner on PC</string>

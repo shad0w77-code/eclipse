@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the same mini-app install on phones and on Android TV / Google TV / Fire TV -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
     <!-- Needed on Android 11+ to see (and launch) PC Cloud -->
     <queries>
         <package android:name="com.limelight.pccloud" />
@@ -9,6 +13,7 @@
     <application
         android:label="@string/stub_app_name"
         android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/stub_banner"
         android:appCategory="game"
         android:isGame="true"
         android:allowBackup="false">
@@ -18,10 +23,13 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:banner="@drawable/stub_banner"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Shows the game in the TV app library (Google TV / Android TV) -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
     </application>

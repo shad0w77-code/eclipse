@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PC Cloud: clear focus frame for remotes/controllers on the PC and game grids -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#2622D3EE" />
+            <stroke android:width="4dp" android:color="@color/pccloud_accent" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#3322D3EE" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

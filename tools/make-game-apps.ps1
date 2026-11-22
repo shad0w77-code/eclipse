@@ -5,7 +5,7 @@
 
 .EXAMPLE
   .\tools\make-game-apps.ps1                     # celular ligado por USB
-  .\tools\make-game-apps.ps1 -Serial 192.168.3.5:5555
+  .\tools\make-game-apps.ps1 -Serial 192.168.3.5:5555   # TV / stick (aparece em "Seus apps")
   .\tools\make-game-apps.ps1 -ManterMarcados     # nao apaga as marcacoes no celular depois
 
 .NOTES
@@ -68,6 +68,40 @@ function New-StubIcon([string]$coverPath, [string]$name, [string]$outPng) {
     $bmp.Dispose()
 }
 
+function New-StubBanner([string]$coverPath, [string]$name, [string]$outPng) {
+    # TV launchers show a 320x180 dp banner; draw it at xhdpi (640x360)
+    $w = 640; $h = 360
+    $bmp = New-Object Drawing.Bitmap $w, $h
+    $g = [Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.TextRenderingHint = 'AntiAliasGridFit'
+    $rect = New-Object Drawing.Rectangle 0, 0, $w, $h
+    $bg = New-Object Drawing.Drawing2D.LinearGradientBrush $rect, ([Drawing.ColorTranslator]::FromHtml('#121B2E')), ([Drawing.ColorTranslator]::FromHtml('#0B1220')), 0.0
+    $g.FillRectangle($bg, $rect)
+    $textLeft = 36
+    if ($coverPath -and (Test-Path $coverPath)) {
+        $img = [Drawing.Image]::FromFile($coverPath)
+        # Box art fills the banner height on the left (cropped to at most 55% of the width)
+        $dh = $h; $dw = [int]($img.Width * $dh / $img.Height)
+        if ($dw -gt [int]($w * 0.55)) { $dw = [int]($w * 0.55) }
+        $srcW = [int]($dw * $img.Height / $dh)
+        $src = New-Object Drawing.Rectangle ([int](($img.Width - $srcW) / 2)), 0, $srcW, $img.Height
+        $g.DrawImage($img, (New-Object Drawing.Rectangle 0, 0, $dw, $dh), $src, [Drawing.GraphicsUnit]::Pixel)
+        $img.Dispose()
+        $textLeft = $dw + 28
+    }
+    $fmt = New-Object Drawing.StringFormat; $fmt.Alignment = 'Near'; $fmt.LineAlignment = 'Center'; $fmt.Trimming = 'EllipsisWord'
+    $titleFont = New-Object Drawing.Font('Segoe UI Semibold', 46, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
+    $tagFont = New-Object Drawing.Font('Segoe UI', 28, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
+    $white = New-Object Drawing.SolidBrush ([Drawing.Color]::White)
+    $cyan = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#22D3EE'))
+    $tw = $w - $textLeft - 28
+    $g.DrawString($name, $titleFont, $white, (New-Object Drawing.RectangleF $textLeft, 40, $tw, 220), $fmt)
+    $g.DrawString('PC Cloud', $tagFont, $cyan, (New-Object Drawing.RectangleF $textLeft, 270, $tw, 50), $fmt)
+    $g.Dispose()
+    $bmp.Save($outPng, [Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+}
+
 # The NDK isn't involved here, but keep using the space-free path like the other scripts
 $buildRoot = $repo
 if ($repo -match ' ' -and (Test-Path 'D:\ArtemisFork')) {
@@ -81,7 +115,7 @@ $remote = "/sdcard/Android/data/$PcCloudPackage/files/gamestubs"
 $work = Join-Path $env:TEMP 'pccloud_gamestubs'
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Force $work | Out-Null
-Write-Host '==> Buscando jogos marcados no celular...' -ForegroundColor Cyan
+Write-Host '==> Buscando jogos marcados no aparelho...' -ForegroundColor Cyan
 Invoke-Adb pull $remote $work | Out-Null
 $games = Get-ChildItem (Join-Path $work 'gamestubs') -Directory -ErrorAction SilentlyContinue
 if (-not $games) {
@@ -98,8 +132,9 @@ foreach ($dir in $games) {
 
     # 2) Generate the per-game resources
     if (Test-Path $genRes) { Remove-Item $genRes -Recurse -Force }
-    New-Item -ItemType Directory -Force "$genRes\values", "$genRes\drawable-nodpi", "$genRes\mipmap-anydpi-v26" | Out-Null
-    $hdr = if ($info.hdr) { 'true' } else { 'false' }
+    New-Item -ItemType Directory -Force "$genRes\values", "$genRes\drawable-nodpi", "$genRes\drawable-xhdpi", "$genRes\mipmap-anydpi-v26" | Out-Null
+    # PC Cloud never streams HDR
+    $hdr = 'false'
     $values = @"
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -116,6 +151,7 @@ foreach ($dir in $games) {
 "@
     [IO.File]::WriteAllText("$genRes\values\stub.xml", $values, $utf8)
     New-StubIcon (Join-Path $dir.FullName 'cover.png') $info.appName "$genRes\drawable-nodpi\stub_icon_fg.png"
+    New-StubBanner (Join-Path $dir.FullName 'cover.png') $info.appName "$genRes\drawable-xhdpi\stub_banner.png"
     $icon = @"
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -134,7 +170,7 @@ foreach ($dir in $games) {
     Copy-Item $apk $dest -Force
     Invoke-Adb install -r $dest | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Host "    Falha ao instalar $($info.appName)" -ForegroundColor Red; continue }
-    Write-Host '    Instalado na gaveta' -ForegroundColor Green
+    Write-Host '    Instalado (gaveta do celular / "Seus apps" na TV)' -ForegroundColor Green
     $ok++
 
     if (-not $ManterMarcados) {

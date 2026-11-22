@@ -314,9 +314,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         UiHelper.notifyNewRootView(this);
 
-        // Setup the profiles button
-        findViewById(R.id.profilesButton)
-            .setOnClickListener(v -> startActivity(new Intent(this, ProfilesActivity.class)));
+        // PC Cloud: profiles are not used; hide the button (on TV it also stole the first focus)
+        View profilesFab = findViewById(R.id.profilesButton);
+        if (profilesFab != null) {
+            profilesFab.setVisibility(View.GONE);
+        }
 
         showHiddenApps = getIntent().getBooleanExtra(SHOW_HIDDEN_APPS_EXTRA, false);
         uuidString = getIntent().getStringExtra(UUID_EXTRA);
@@ -402,19 +404,31 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         inForeground = true;
         startComputerUpdates();
 
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
-        if (profilesButton == null) {
-            return;
+    }
+
+    /** PC Cloud: Android TV / Google TV / Fire TV (no pinned shortcuts, apps live in the TV library). */
+    private boolean isTvDevice() {
+        return getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);
+    }
+
+    /** PC Cloud: this device's Wi-Fi/Ethernet IPv4, shown so the PC script can reach it over ADB. */
+    private static String localIpv4() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> ifs = java.net.NetworkInterface.getNetworkInterfaces();
+            while (ifs != null && ifs.hasMoreElements()) {
+                java.net.NetworkInterface nif = ifs.nextElement();
+                if (!nif.isUp() || nif.isLoopback()) continue;
+                java.util.Enumeration<java.net.InetAddress> addrs = nif.getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    java.net.InetAddress addr = addrs.nextElement();
+                    if (addr instanceof java.net.Inet4Address && addr.isSiteLocalAddress()) {
+                        return addr.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
         }
-        String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        return "IP-DA-TV";
     }
 
     @Override
@@ -484,12 +498,13 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // PC Cloud: always offer the home-screen shortcut (list mode or missing box art falls
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isTvDevice()) {
+            // PC Cloud: always offer the home-screen shortcut (TV launchers can't pin shortcuts) (list mode or missing box art falls
             // back to the default icon)
             menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 5, getResources().getString(R.string.applist_menu_scut));
         }
-        menu.add(Menu.NONE, CREATE_DRAWER_APP_ID, 5, getResources().getString(R.string.pccloud_menu_drawer_app));
+        menu.add(Menu.NONE, CREATE_DRAWER_APP_ID, 5, getResources().getString(
+                isTvDevice() ? R.string.pccloud_menu_tv_library : R.string.pccloud_menu_drawer_app));
 
         menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
     }
@@ -607,8 +622,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
                 try {
                     com.limelight.utils.GameStubExporter.export(AppView.this, computer, app.app, cover);
-                    Toast.makeText(AppView.this, getString(R.string.pccloud_drawer_app_marked, app.app.getAppName()),
-                            Toast.LENGTH_LONG).show();
+                    String marked = isTvDevice()
+                            ? getString(R.string.pccloud_tv_app_marked, app.app.getAppName(), localIpv4())
+                            : getString(R.string.pccloud_drawer_app_marked, app.app.getAppName());
+                    Toast.makeText(AppView.this, marked, Toast.LENGTH_LONG).show();
                 } catch (Exception e) {
                     e.printStackTrace();
                     Toast.makeText(AppView.this, getString(R.string.pccloud_drawer_app_failed), Toast.LENGTH_LONG).show();
