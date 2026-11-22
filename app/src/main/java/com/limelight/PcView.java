@@ -167,7 +167,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(PcView.this, StreamSettings.class));
+                startActivity(new Intent(PcView.this, com.limelight.preferences.PcCloudSettingsActivity.class));
             }
         });
         addComputerButton.setOnClickListener(new OnClickListener() {

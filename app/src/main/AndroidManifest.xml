@@ -162,6 +162,13 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@style/ExternalDisplayControllerTheme"/>
+        <!-- PC Cloud: settings home (chips, switches, sliders); "Advanced" opens StreamSettings -->
+        <activity
+            android:name=".preferences.PcCloudSettingsActivity"
+            android:exported="false"
+            android:label="Configurações"
+            android:theme="@style/AppTheme"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation" />
         <!-- PC Cloud: animated real streaming test (talks to tools/host/pccloud-helper.ps1) -->
         <activity
             android:name=".preferences.PcCloudNetTestActivity"

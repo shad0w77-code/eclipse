@@ -135,6 +135,10 @@ public class PcCloudNetTestActivity extends Activity {
                 recH = Math.min(device.height, 720);
                 recFps = Math.min(device.fps, 60);
             }
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putInt(PcCloudSettingsActivity.K_LAST_TEST_KBPS, recKbps)
+                    .putLong(PcCloudSettingsActivity.K_LAST_TEST_TIME, System.currentTimeMillis())
+                    .apply();
             status.setText("Teste concluído");
             result.setText(String.format(Locale.US, "Recomendado para este aparelho:\n%dx%d · %d fps · %d Mbps",
                     recW, recH, recFps, recKbps / 1000));

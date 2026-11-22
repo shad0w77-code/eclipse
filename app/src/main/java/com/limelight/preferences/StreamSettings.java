@@ -74,6 +74,9 @@ public class StreamSettings extends AppCompatActivity {
     // HACK for Android 9
     static DisplayCutout displayCutoutP;
 
+    /** PC Cloud: open only the extra options (the main ones live in PcCloudSettingsActivity). */
+    public static final String EXTRA_ADVANCED_ONLY = "pccloud_advanced_only";
+
     void reloadSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode mode = getActiveDisplay(StreamSettings.this, previousPrefs).getMode();
@@ -360,11 +363,30 @@ public class StreamSettings extends AppCompatActivity {
                 "checkbox_gamepad_motion_fallback", "seekbar_metered_bitrate_kbps",
         };
 
+        // Sections that PcCloudSettingsActivity already shows; hidden when opened as "Advanced"
+        private static final String[] MAIN_SECTION_KEYS = {
+                "pccloud_cat_quality", "pccloud_cat_image", "pccloud_cat_controls",
+                "pccloud_cat_overlay", "pccloud_cat_audio", "pccloud_cat_about",
+        };
+
         private void hideUnusedPreferences() {
             for (String key : HIDDEN_KEYS) {
                 Preference p = findPreference(key);
                 if (p != null) {
                     p.setVisible(false);
+                }
+            }
+            if (getActivity() != null && getActivity().getIntent().getBooleanExtra(EXTRA_ADVANCED_ONLY, false)) {
+                for (String key : MAIN_SECTION_KEYS) {
+                    Preference p = findPreference(key);
+                    if (p != null) {
+                        p.setVisible(false);
+                    }
+                }
+                // Nothing else on this screen, so show the advanced options without the expander
+                androidx.preference.PreferenceGroup adv = findPreference("pccloud_cat_advanced");
+                if (adv != null) {
+                    adv.setInitialExpandedChildrenCount(Integer.MAX_VALUE);
                 }
             }
             hideEmptyGroups(getPreferenceScreen());
