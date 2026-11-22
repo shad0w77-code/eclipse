@@ -160,4 +160,18 @@
         <item>right</item>
     </string-array>
 
+    <string-array name="pccloud_preset_names">
+        <item>@string/pccloud_preset_auto</item>
+        <item>@string/pccloud_preset_max</item>
+        <item>@string/pccloud_preset_balanced</item>
+        <item>@string/pccloud_preset_saver</item>
+        <item>@string/pccloud_preset_custom</item>
+    </string-array>
+    <string-array name="pccloud_preset_values" translatable="false">
+        <item>auto</item>
+        <item>max</item>
+        <item>balanced</item>
+        <item>saver</item>
+        <item>custom</item>
+    </string-array>
 </resources>

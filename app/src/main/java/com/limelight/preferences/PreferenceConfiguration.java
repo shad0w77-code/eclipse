@@ -721,6 +721,84 @@ private static int getFramePacingValue(Context context) {
      * PC Cloud: on first launch (no resolution chosen yet), default to the display's native
      * resolution and the highest refresh rate that resolution supports.
      */
+    public static final String PCCLOUD_PRESET_PREF_STRING = "pccloud_preset";
+
+    /** Native (largest) display mode as {width, height, maxFps}, or null if unknown. */
+    static int[] getNativeMode(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return null;
+        }
+        DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+        Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        if (display == null) {
+            return null;
+        }
+        int bestW = 0, bestH = 0;
+        for (Display.Mode m : display.getSupportedModes()) {
+            int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+            int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+            if ((long) w * h > (long) bestW * bestH) {
+                bestW = w;
+                bestH = h;
+            }
+        }
+        if (bestW == 0) {
+            return null;
+        }
+        float bestFps = 0;
+        for (Display.Mode m : display.getSupportedModes()) {
+            int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+            int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+            if (w == bestW && h == bestH) {
+                bestFps = Math.max(bestFps, m.getRefreshRate());
+            }
+        }
+        int fps = Math.round(bestFps);
+        return new int[]{bestW, bestH, fps < 30 ? 60 : fps};
+    }
+
+    /**
+     * PC Cloud quality profiles. Writes resolution, frame rate and bitrate for the chosen
+     * preset; returns false for "custom" (nothing to change).
+     */
+    public static boolean applyQualityPreset(Context context, String preset) {
+        int[] nativeMode = getNativeMode(context);
+        int nw = nativeMode != null ? nativeMode[0] : 1920;
+        int nh = nativeMode != null ? nativeMode[1] : 1080;
+        int nfps = nativeMode != null ? nativeMode[2] : 60;
+
+        int w, h, fps;
+        float bitrateScale = 1f;
+        switch (preset) {
+            case "auto":
+                w = nw; h = nh; fps = nfps;
+                break;
+            case "max":
+                w = nw; h = nh; fps = nfps; bitrateScale = 1.5f;
+                break;
+            case "balanced":
+                w = Math.min(nw, 1920); h = Math.min(nh, 1080); fps = Math.min(nfps, 60);
+                break;
+            case "saver":
+                w = Math.min(nw, 1280); h = Math.min(nh, 720); fps = Math.min(nfps, 60); bitrateScale = 0.8f;
+                break;
+            default:
+                return false;
+        }
+
+        String res = w + "x" + h;
+        String fpsStr = Integer.toString(fps);
+        int bitrate = Math.round(getDefaultBitrate(res, fpsStr) * bitrateScale);
+        bitrate = Math.max(5000, Math.min(150000, bitrate));
+
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(RESOLUTION_PREF_STRING, res)
+                .putString(FPS_PREF_STRING, fpsStr)
+                .putInt(BITRATE_PREF_STRING, bitrate)
+                .apply();
+        return true;
+    }
+
     /** PC Cloud: used by the bitrate advisor when the user accepts a suggestion. */
     public static void setBitrateKbps(Context context, int kbps) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
@@ -733,41 +811,13 @@ private static int getFramePacingValue(Context context) {
             return;
         }
         try {
-            DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
-            Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
-            if (display == null) {
+            int[] mode = getNativeMode(context);
+            if (mode == null) {
                 return;
             }
-
-            int bestW = 0, bestH = 0;
-            for (Display.Mode m : display.getSupportedModes()) {
-                int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
-                int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
-                if ((long) w * h > (long) bestW * bestH) {
-                    bestW = w;
-                    bestH = h;
-                }
-            }
-            if (bestW == 0) {
-                return;
-            }
-
-            float bestFps = 0;
-            for (Display.Mode m : display.getSupportedModes()) {
-                int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
-                int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
-                if (w == bestW && h == bestH) {
-                    bestFps = Math.max(bestFps, m.getRefreshRate());
-                }
-            }
-            int fps = Math.round(bestFps);
-            if (fps < 30) {
-                fps = 60;
-            }
-
             prefs.edit()
-                    .putString(RESOLUTION_PREF_STRING, bestW + "x" + bestH)
-                    .putString(FPS_PREF_STRING, Integer.toString(fps))
+                    .putString(RESOLUTION_PREF_STRING, mode[0] + "x" + mode[1])
+                    .putString(FPS_PREF_STRING, Integer.toString(mode[2]))
                     .apply();
         } catch (RuntimeException ignored) {
             // Fall back to the stock defaults

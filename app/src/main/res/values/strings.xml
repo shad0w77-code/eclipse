@@ -749,4 +749,27 @@
     <string name="pccloud_menu_drawer_app">Create app in app drawer</string>
     <string name="pccloud_drawer_app_marked">%1$s marked. Connect the phone to the PC and run tools\\make-game-apps.ps1 to install it.</string>
     <string name="pccloud_drawer_app_failed">Could not prepare the app for the drawer</string>
+    <string name="pccloud_menu_rivatuner">PC overlay (RivaTuner)</string>
+    <string name="pccloud_rivatuner_missing">No RivaTuner command found on the PC. In the Apollo web UI, add a server command with RivaTuner in its name that runs tools\\host\\rtss-toggle.ps1, mark it as elevated, and allow this device to run server commands.</string>
+    <string name="pccloud_cat_quality">Quality</string>
+    <string name="pccloud_cat_image">Picture</string>
+    <string name="pccloud_cat_controls">Controller</string>
+    <string name="pccloud_cat_overlay">Performance overlay</string>
+    <string name="pccloud_cat_touch">Touch and mouse</string>
+    <string name="pccloud_cat_audio">Audio</string>
+    <string name="pccloud_cat_advanced">Advanced</string>
+    <string name="pccloud_cat_about">About</string>
+    <string name="pccloud_preset_title">Quality profile</string>
+    <string name="pccloud_preset_summary">Sets resolution, frame rate and bitrate in one tap</string>
+    <string name="pccloud_preset_auto">Auto (recommended)</string>
+    <string name="pccloud_preset_max">Maximum quality</string>
+    <string name="pccloud_preset_balanced">Balanced (1080p 60)</string>
+    <string name="pccloud_preset_saver">Battery saver (720p 60)</string>
+    <string name="pccloud_preset_custom">Custom</string>
+    <string name="pccloud_device_test_title">Test this device</string>
+    <string name="pccloud_device_test_summary">Checks the screen, the video decoder and the network, and recommends resolution, fps and bitrate</string>
+    <string name="pccloud_device_test_running">Testing this device…</string>
+    <string name="pccloud_device_test_result_title">Device test</string>
+    <string name="pccloud_apply">Apply</string>
+    <string name="pccloud_cancel">Cancel</string>
 </resources>

@@ -314,6 +314,24 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     }
                 }));
 
+        // PC Cloud: toggle the PC's RivaTuner overlay through an Apollo server command whose name
+        // mentions RivaTuner (see tools/host/rtss-toggle.ps1)
+        options.add(new MenuOption(getString(R.string.pccloud_menu_rivatuner), true, () -> {
+            ArrayList<String> serverCmds = game.getServerCmds();
+            for (int i = 0; i < serverCmds.size(); i++) {
+                String name = serverCmds.get(i);
+                if (name != null && name.toLowerCase(java.util.Locale.ROOT).contains("rivatuner")) {
+                    game.sendExecServerCmd(i);
+                    return;
+                }
+            }
+            int themeResId = game.getApplicationInfo().theme;
+            new AlertDialog.Builder(new ContextThemeWrapper(dialogScreenContext, themeResId))
+                    .setTitle(R.string.pccloud_menu_rivatuner)
+                    .setMessage(R.string.pccloud_rivatuner_missing)
+                    .show();
+        }));
+
         // PC Cloud: step through the overlay levels and reopen the menu so it can be pressed again
         options.add(new MenuOption("Overlay: " + game.getPerfOverlayLevelName() + " ▸", () -> {
             game.cyclePerfOverlay();
