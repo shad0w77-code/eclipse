@@ -928,18 +928,6 @@
             android:summary="@string/summary_checkbox_enable_perf_logging"
             android:title="@string/title_checkbox_enable_perf_logging"
             app:iconSpaceReserved="false" />
-        <Preference
-            android:key="share_performance_logs"
-            android:summary="@string/summary_share_performance_logs"
-            android:title="@string/title_share_performance_logs_button"
-            android:dependency="checkbox_enable_perf_logging"
-            app:iconSpaceReserved="false" />
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/ClassicOldSong/moonlight-android/wiki/Performance-Statistics-Collection"
-            android:key="option_view_shared_pref_logs"
-            android:summary="@string/summary_performance_link"
-            android:title="@string/title_performance_link"
-            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -1002,31 +990,18 @@
             android:title="@string/title_import_special_button"
             app:iconSpaceReserved="false" />
 
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/ClassicOldSong/moonlight-android/wiki/Custom-Special-Keys"
-            android:key="option_help_custom_keys"
-            android:summary="@string/summary_special_key_help"
-            android:title="@string/title_special_key_help"
-            app:iconSpaceReserved="false" />
-
         <Preference
             android:key="pref_debug_info"
             android:summary="@string/summary_debug_info"
             android:title="@string/title_debug_info"
             app:iconSpaceReserved="false" />
 
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/ClassicOldSong/moonlight-android/releases"
-            android:key="option_software_release"
-            android:summary="@string/summary_software_update"
-            android:title="@string/title_software_update"
-            app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.WebLauncherPreference
-            url="@string/obtainium_app_url"
-            android:key="option_follow_update"
-            android:summary="@string/summary_follow_update"
-            android:title="@string/title_follow_update"
+        <!-- PC Cloud: credits required by the GPL-3.0 license of the upstream projects -->
+        <Preference
+            android:key="pccloud_about"
+            android:selectable="false"
+            android:summary="@string/pccloud_about_summary"
+            android:title="@string/pccloud_about_title"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

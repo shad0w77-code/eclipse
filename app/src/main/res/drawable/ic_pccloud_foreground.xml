@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PC Cloud logo: a cloud with a game controller, drawn inside the 108dp adaptive-icon canvas
+     (safe zone is the centered 66dp circle) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Cloud -->
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M26,62a12,12 0,1 0,24 0a12,12 0,1 0,-24 0z" />
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M37,50a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z" />
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M60,62a12,12 0,1 0,24 0a12,12 0,1 0,-24 0z" />
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M38,56h34v18h-34z" />
+
+    <!-- Controller cut-out -->
+    <path
+        android:fillColor="@color/pccloud_background"
+        android:pathData="M44,54h22a7,7 0,0 1,7 7v1.5a5.5,5.5 0,0 1,-9.4 3.9l-2.6,-2.4h-12l-2.6,2.4a5.5,5.5 0,0 1,-9.4 -3.9v-1.5a7,7 0,0 1,7 -7z" />
+
+    <!-- D-pad -->
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M44.5,58.4h6v2.2h-6z" />
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M46.4,56.5h2.2v6h-2.2z" />
+
+    <!-- Face buttons -->
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M61,58.2a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0z" />
+    <path
+        android:fillColor="@color/pccloud_accent"
+        android:pathData="M64.5,61.2a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0z" />
+</vector>

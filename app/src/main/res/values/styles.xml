@@ -12,6 +12,12 @@
             res/values-vXX/styles.xml, while customizations related to
             backward-compatibility can go here.
         -->
+        <!-- PC Cloud palette -->
+        <item name="colorPrimary">@color/pccloud_accent</item>
+        <item name="colorPrimaryVariant">@color/pccloud_accent_dark</item>
+        <item name="colorSecondary">@color/pccloud_accent</item>
+        <item name="colorAccent">@color/pccloud_accent</item>
+        <item name="android:colorAccent">@color/pccloud_accent</item>
     </style>
 
     <!-- Application theme. -->
@@ -19,10 +25,10 @@
         <!-- All customizations that are NOT specific to a particular API-level can go here. -->
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:statusBarColor">#1A1A1A</item>
-        <item name="android:navigationBarColor">#1A1A1A</item>
-        <item name="android:colorBackground">#1A1A1A</item>
-        <item name="android:windowBackground">#1A1A1A</item>
+        <item name="android:statusBarColor">@color/pccloud_background</item>
+        <item name="android:navigationBarColor">@color/pccloud_background</item>
+        <item name="android:colorBackground">@color/pccloud_background</item>
+        <item name="android:windowBackground">@color/pccloud_background</item>
     </style>
 
     <style name="StreamBaseTheme" parent="AppBaseTheme">
