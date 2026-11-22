@@ -276,6 +276,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
     }
 
+    // PC Cloud: full screen like a game; re-apply when the window regains focus
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            com.limelight.ui.PcCloudTvHome.enterImmersive(this);
+        }
+    }
+
     private void completeOnCreate() {
         completeOnCreateCalled = true;
 

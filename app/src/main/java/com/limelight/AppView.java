@@ -348,7 +348,29 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         label.setText(tvHome ? computerName + " · conectado" : computerName);
         if (tvHome) {
             tvHomeUi = new com.limelight.ui.PcCloudTvHome(this);
-            tvHomeUi.bind();
+            tvHomeUi.bind(new com.limelight.ui.PcCloudTvHome.Actions() {
+                @Override
+                public void confirm() {
+                    View sel = selectedOrFirstGame();
+                    if (sel != null) {
+                        appListView.performItemClick(sel, appListView.getPositionForView(sel),
+                                appListView.getItemIdAtPosition(appListView.getPositionForView(sel)));
+                    }
+                }
+
+                @Override
+                public void back() {
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+
+                @Override
+                public void options() {
+                    View sel = selectedOrFirstGame();
+                    if (sel != null) {
+                        openContextMenu(sel);
+                    }
+                }
+            });
         }
 
         this.prefConfig = PreferenceConfiguration.readPreferences(this);
@@ -834,6 +856,24 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
         registerForContextMenu(listView);
         listView.requestFocus();
+    }
+
+    /** PC Cloud: the focused game, or the first one when nothing is focused (touch). */
+    private View selectedOrFirstGame() {
+        if (appListView == null || appListView.getChildCount() == 0) {
+            return null;
+        }
+        View sel = appListView.hasFocus() ? appListView.getSelectedView() : null;
+        return sel != null ? sel : appListView.getChildAt(0);
+    }
+
+    // PC Cloud: full screen like a game; re-apply when the window regains focus
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            com.limelight.ui.PcCloudTvHome.enterImmersive(this);
+        }
     }
 
     /** PC Cloud (TV home): Start/Menu opens settings, Y opens the focused game's options. */

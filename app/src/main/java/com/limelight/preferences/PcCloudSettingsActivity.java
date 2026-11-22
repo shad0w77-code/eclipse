@@ -60,6 +60,15 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     private ScrollView scroll;
     private int[] nativeMode;
 
+    // PC Cloud: full screen like a game; re-apply when the window regains focus
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            com.limelight.ui.PcCloudTvHome.enterImmersive(this);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

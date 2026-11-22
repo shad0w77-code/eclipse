@@ -33,6 +33,13 @@ public class PcCloudTvHome {
     private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level";
     private static final String K_LATENCY = "pccloud_latency_mode", K_LAST_TEST_KBPS = "pccloud_last_test_kbps";
 
+    /** What the touchable button hints do (same as the controller buttons). */
+    public interface Actions {
+        void confirm();
+        void back();
+        void options();
+    }
+
     private final Activity activity;
     private final SharedPreferences prefs;
     private TextView qualityValue, overlayValue, latencyValue, testValue;
@@ -42,7 +49,15 @@ public class PcCloudTvHome {
         this.prefs = PreferenceManager.getDefaultSharedPreferences(activity);
     }
 
-    public void bind() {
+    /** PC Cloud: full screen like a game - no status or navigation bar (swipe shows them briefly). */
+    public static void enterImmersive(Activity a) {
+        androidx.core.view.WindowInsetsControllerCompat c =
+                androidx.core.view.WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView());
+        c.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+    }
+
+    public void bind(Actions actions) {
         LinearLayout row = activity.findViewById(R.id.tvQuickRow);
         row.removeAllViews();
         qualityValue = addCard(row, "Qualidade", v -> openSettings());
@@ -51,11 +66,36 @@ public class PcCloudTvHome {
         testValue = addCard(row, "Testar rede", v ->
                 activity.startActivity(new Intent(activity, PcCloudNetTestActivity.class)));
 
-        TextView hints = activity.findViewById(R.id.tvHints);
-        String k = "<font color='#22D3EE'><b>%s</b></font> %s&nbsp;&nbsp;&nbsp;&nbsp;";
-        hints.setText(Html.fromHtml(String.format(k, "A", "Confirmar") + String.format(k, "B", "Voltar")
-                + String.format(k, "Y", "Opções") + String.format(k, "Start", "Configurações")));
+        LinearLayout hints = activity.findViewById(R.id.tvHints);
+        hints.removeAllViews();
+        addHint(hints, "A", "Confirmar", v -> actions.confirm());
+        addHint(hints, "B", "Voltar", v -> actions.back());
+        addHint(hints, "Y", "Opções", v -> actions.options());
+        addHint(hints, "Start", "Configurações", v -> openSettings());
         refresh();
+    }
+
+    // Touchable on phones; not focusable so the remote/controller focus stays on the content
+    private void addHint(LinearLayout parent, String key, String label, View.OnClickListener click) {
+        TextView chip = new TextView(activity);
+        chip.setText(Html.fromHtml("<font color='#22D3EE'><b>" + key + "</b></font> " + label));
+        chip.setTextColor(0xFFB4B2A9);
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        chip.setPadding(dp(12), dp(6), dp(12), dp(6));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF121B2E);
+        bg.setCornerRadius(dp(16));
+        chip.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x5522D3EE), bg, null));
+        chip.setFocusable(false);
+        chip.setClickable(true);
+        chip.setOnClickListener(click);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        if (parent.getChildCount() > 0) {
+            lp.leftMargin = dp(10);
+        }
+        parent.addView(chip, lp);
     }
 
     public void refresh() {
@@ -125,9 +165,19 @@ public class PcCloudTvHome {
         value.setPadding(0, dp(4), 0, 0);
         card.addView(value);
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(74), 1f);
-        if (row.getChildCount() > 0) {
-            lp.leftMargin = dp(14);
+        LinearLayout.LayoutParams lp;
+        if (row.getOrientation() == LinearLayout.VERTICAL) {
+            // Phone: cards stacked in the right column
+            card.setPadding(dp(14), dp(6), dp(14), dp(6));
+            lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
+            if (row.getChildCount() > 0) {
+                lp.topMargin = dp(8);
+            }
+        } else {
+            lp = new LinearLayout.LayoutParams(0, dp(74), 1f);
+            if (row.getChildCount() > 0) {
+                lp.leftMargin = dp(14);
+            }
         }
         row.addView(card, lp);
         return value;
