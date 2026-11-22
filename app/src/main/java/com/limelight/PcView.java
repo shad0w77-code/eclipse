@@ -197,6 +197,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             helpButton.setVisibility(View.GONE);
         }
 
+        // PC Cloud: no help wiki (it pointed at Artemis) and no settings profiles on the home screen
+        helpButton.setVisibility(View.GONE);
+        profilesButton.setVisibility(View.GONE);
+
         getFragmentManager().beginTransaction()
             .replace(R.id.pcFragmentContainer, new AdapterFragment())
             .commitAllowingStateLoss();

@@ -361,6 +361,10 @@ public class StreamSettings extends AppCompatActivity {
                 // developer tools and rarely used
                 "checkbox_enable_perf_logging", "import_special_button_file", "pref_debug_info",
                 "checkbox_gamepad_motion_fallback", "seekbar_metered_bitrate_kbps",
+                // display / video overrides that PC Cloud sets automatically
+                "checkbox_full_range", "checkbox_reduce_refresh_rate", "checkbox_unlock_fps",
+                "checkbox_small_icon_mode", "checkbox_enforce_display_mode", "custom_refresh_rate",
+                "edit_diy_bitrate", "seekbar_resolution_scale_factor",
         };
 
         // Sections that PcCloudSettingsActivity already shows; hidden when opened as "Advanced"
