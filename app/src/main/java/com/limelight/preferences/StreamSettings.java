@@ -340,7 +340,7 @@ public class StreamSettings extends AppCompatActivity {
         // developer tools...). Hidden rather than deleted, so their code and defaults still work.
         private static final String[] HIDDEN_KEYS = {
                 // touch and trackpad
-                "pccloud_cat_touch", "mouse_mode_list", "checkbox_multi_touch_gestures",
+                "checkbox_enable_hdr", "pccloud_cat_touch", "mouse_mode_list", "checkbox_multi_touch_gestures",
                 "seekbar_trackpad_sensitivity_x", "seekbar_trackpad_sensitivity_y",
                 "checkbox_trackpad_drag_drop_vibration", "seekbar_trackpad_drag_drop_threshold",
                 "checkbox_trackpad_swap_axis", "category_virtual_trackpad_settings",

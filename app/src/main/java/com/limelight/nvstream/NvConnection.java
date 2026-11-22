@@ -247,11 +247,8 @@ public class NvConnection {
 
         context.serverCodecModeSupport = (int)h.getServerCodecModeSupport(serverInfo);
 
-        context.negotiatedHdr = (context.streamConfig.getSupportedVideoFormats() & MoonBridge.VIDEO_FORMAT_MASK_10BIT) != 0;
-        if ((context.serverCodecModeSupport & 0x20200) == 0 && context.negotiatedHdr) {
-            context.connListener.displayTransientMessage("Your PC GPU does not support streaming HDR. The stream will be SDR.");
-            context.negotiatedHdr = false;
-        }
+        // PC Cloud: HDR is never negotiated.
+        context.negotiatedHdr = false;
         
         //
         // Decide on negotiated stream parameters now

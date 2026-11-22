@@ -46,7 +46,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
 
     // Keys shared with PreferenceConfiguration / Game
     private static final String K_RES = "list_resolution", K_FPS = "list_fps", K_BITRATE = "seekbar_bitrate_kbps";
-    private static final String K_HDR = "checkbox_enable_hdr", K_VDISPLAY = "checkbox_use_virtual_display";
+    private static final String K_VDISPLAY = "checkbox_use_virtual_display";
     private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level";
     private static final String K_RUMBLE = "checkbox_enable_rumble", K_FLIP = "checkbox_flip_face_buttons";
     private static final String K_AUDIO = "list_audio_config", K_HOST_AUDIO = "checkbox_host_audio";
@@ -112,9 +112,6 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         picture.addView(bitrateSlider());
         picture.addView(label("Latência"));
         picture.addView(latencySegments());
-        if (supportsHdr()) {
-            picture.addView(switchRow("HDR", K_HDR, false, true));
-        }
         picture.addView(switchRow("Tela virtual no PC", K_VDISPLAY, true, false));
         content.addView(picture);
 
@@ -368,15 +365,6 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         return kbps;
     }
 
-    private boolean supportsHdr() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false;
-        try {
-            android.view.Display d = getWindowManager().getDefaultDisplay();
-            return d.getHdrCapabilities() != null && d.getHdrCapabilities().getSupportedHdrTypes().length > 0;
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
 
     @SuppressWarnings("deprecation")
     private String networkSummary() {
