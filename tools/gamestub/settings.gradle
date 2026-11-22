@@ -1,0 +1,15 @@
+// PC Cloud mini-app template: one tiny launcher APK per game, built by tools/make-game-apps.ps1
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'gamestub'

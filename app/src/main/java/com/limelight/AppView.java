@@ -79,6 +79,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private final static int CREATE_SHORTCUT_ID = 6;
     private final static int EXPORT_LAUNCHER_FILE_ID = 7;
     private final static int HIDE_APP_ID = 8;
+    private final static int CREATE_DRAWER_APP_ID = 9;
     private final static int START_WITH_VDISPLAY = 20;
     private final static int START_WITH_QUIT_VDISPLAY = 21;
 
@@ -488,6 +489,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             // back to the default icon)
             menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 5, getResources().getString(R.string.applist_menu_scut));
         }
+        menu.add(Menu.NONE, CREATE_DRAWER_APP_ID, 5, getResources().getString(R.string.pccloud_menu_drawer_app));
 
         menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
     }
@@ -593,6 +595,23 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
                 if (!shortcutHelper.createPinnedGameShortcut(computer, app.app, appBits)) {
                     Toast.makeText(AppView.this, getResources().getString(R.string.unable_to_pin_shortcut), Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+
+            case CREATE_DRAWER_APP_ID: {
+                Bitmap cover = null;
+                ImageView coverView = info.targetView.findViewById(R.id.grid_image);
+                if (coverView != null && coverView.getDrawable() instanceof BitmapDrawable) {
+                    cover = ((BitmapDrawable) coverView.getDrawable()).getBitmap();
+                }
+                try {
+                    com.limelight.utils.GameStubExporter.export(AppView.this, computer, app.app, cover);
+                    Toast.makeText(AppView.this, getString(R.string.pccloud_drawer_app_marked, app.app.getAppName()),
+                            Toast.LENGTH_LONG).show();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(AppView.this, getString(R.string.pccloud_drawer_app_failed), Toast.LENGTH_LONG).show();
                 }
                 return true;
             }

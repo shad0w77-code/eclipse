@@ -258,4 +258,7 @@
     <!-- PC Cloud -->
     <string name="pccloud_about_title">Sobre o PC Cloud</string>
     <string name="pccloud_about_summary">O PC Cloud é baseado no Moonlight (moonlight-stream) e no Artemis (ClassicOldSong), sob a licença GPL-3.0. O código-fonte desta versão está disponível mediante pedido.</string>
+    <string name="pccloud_menu_drawer_app">Criar app na gaveta</string>
+    <string name="pccloud_drawer_app_marked">%1$s marcado. Ligue o telemóvel ao PC e execute tools\\make-game-apps.ps1 para instalar.</string>
+    <string name="pccloud_drawer_app_failed">Não foi possível preparar a app para a gaveta</string>
 </resources>

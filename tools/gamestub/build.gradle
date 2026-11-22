@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+// Values come from tools/make-game-apps.ps1 (-PstubPackage=..., -PstubVersion=...)
+def stubPackage = project.findProperty('stubPackage') ?: 'com.pccloud.game.template'
+def stubVersion = (project.findProperty('stubVersion') ?: '1') as int
+
+// Same signing key as PC Cloud (git-ignored key/ folder at the repo root)
+def keyDir = new File(rootDir, '../../key')
+def keyProps = new Properties()
+def keyPropsFile = new File(keyDir, 'keystore.properties')
+if (keyPropsFile.exists()) {
+    keyPropsFile.withInputStream { keyProps.load(it) }
+}
+
+android {
+    namespace 'com.pccloud.gamestub'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId stubPackage
+        minSdk 26
+        targetSdk 34
+        versionCode stubVersion
+        versionName "1.0"
+    }
+
+    sourceSets {
+        main {
+            // Per-game label, launch data and icon are generated here by the script
+            res.srcDirs += 'generated/res'
+        }
+    }
+
+    signingConfigs {
+        if (keyPropsFile.exists()) {
+            pccloud {
+                storeFile new File(keyDir, keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.findByName('pccloud') != null) {
+                signingConfig signingConfigs.pccloud
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}

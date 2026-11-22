@@ -16,7 +16,9 @@ param(
     [switch]$SemBuild
 )
 
-$ErrorActionPreference = 'Stop'
+# adb and Gradle print progress on stderr; Windows PowerShell would turn that into errors with
+# 'Stop', so failures are detected through $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
 
 # O ndk-build nao aceita espacos no caminho, entao compilamos por uma juncao sem espacos.
 $repo = Split-Path -Parent $PSScriptRoot
