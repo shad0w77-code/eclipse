@@ -889,6 +889,24 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
+
+        maybeOpenTvHome(details);
+    }
+
+    // PC Cloud: on TV, go straight to the game home when there is just one paired PC online.
+    // Only once per app start, so B (back) from the games still reaches the PC list.
+    private static boolean tvHomeOpened;
+
+    private void maybeOpenTvHome(ComputerDetails details) {
+        if (tvHomeOpened || pcGridAdapter.getCount() != 1
+                || !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) {
+            return;
+        }
+        if (details.state != ComputerDetails.State.ONLINE || details.pairState != PairState.PAIRED) {
+            return;
+        }
+        tvHomeOpened = true;
+        doAppList(details, false, false);
     }
 
     @Override

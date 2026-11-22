@@ -57,6 +57,10 @@ import org.xmlpull.v1.XmlPullParserException;
 
 public class AppView extends AppCompatActivity implements AdapterFragmentCallbacks {
     private AppGridAdapter appGridAdapter;
+    // PC Cloud: TV home layout (big cards, quick settings, controller hints)
+    private boolean tvHome;
+    private com.limelight.ui.PcCloudTvHome tvHomeUi;
+    private AbsListView appListView;
     private String uuidString;
     private ShortcutHelper shortcutHelper;
 
@@ -305,7 +309,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         UiHelper.setLocale(this);
 
-        setContentView(R.layout.activity_app_view);
+        tvHome = isTvDevice();
+        setContentView(tvHome ? R.layout.activity_app_view_tv : R.layout.activity_app_view);
 
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -332,7 +337,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         TextView label = findViewById(R.id.appListText);
         setTitle(computerName);
-        label.setText(computerName);
+        label.setText(tvHome ? computerName + " · conectado" : computerName);
+        if (tvHome) {
+            tvHomeUi = new com.limelight.ui.PcCloudTvHome(this);
+            tvHomeUi.bind();
+        }
 
         this.prefConfig = PreferenceConfiguration.readPreferences(this);
 
@@ -394,6 +403,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     @Override
     protected void onResume() {
         super.onResume();
+
+        if (tvHomeUi != null) {
+            tvHomeUi.refresh();
+        }
 
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
@@ -770,12 +783,16 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     public int getAdapterFragmentLayoutId() {
+        if (tvHome) {
+            return R.layout.app_grid_view_tv;
+        }
         return PreferenceConfiguration.readPreferences(AppView.this).smallIconMode ?
                     R.layout.app_grid_view_small : R.layout.app_grid_view;
     }
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        appListView = listView;
         listView.setAdapter(appGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override
@@ -807,6 +824,25 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         UiHelper.applyStatusBarPadding(listView);
         registerForContextMenu(listView);
         listView.requestFocus();
+    }
+
+    /** PC Cloud (TV home): Start/Menu opens settings, Y opens the focused game's options. */
+    @Override
+    public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+        if (tvHome && event.getRepeatCount() == 0) {
+            if (keyCode == android.view.KeyEvent.KEYCODE_BUTTON_START || keyCode == android.view.KeyEvent.KEYCODE_MENU) {
+                tvHomeUi.openSettings();
+                return true;
+            }
+            if (keyCode == android.view.KeyEvent.KEYCODE_BUTTON_Y && appListView != null && appListView.hasFocus()) {
+                View selected = appListView.getSelectedView();
+                if (selected != null) {
+                    openContextMenu(selected);
+                    return true;
+                }
+            }
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     public static class AppObject {

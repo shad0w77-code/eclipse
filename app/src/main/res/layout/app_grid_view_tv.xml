@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PC Cloud: game row on the TV home -->
+<GridView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fragmentView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:numColumns="auto_fit"
+    android:columnWidth="180dp"
+    android:stretchMode="none"
+    android:horizontalSpacing="6dp"
+    android:verticalSpacing="6dp"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:listSelector="@drawable/pccloud_grid_selector"
+    android:drawSelectorOnTop="true"
+    android:clipToPadding="false"
+    android:paddingTop="6dp" />
