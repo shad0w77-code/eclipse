@@ -292,13 +292,11 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     }
 
     private View latencySegments() {
-        String[] values = {"balanced", "responsive", "warp2", "warp4"};
-        String[] labels = {"Equilibrado", "Responsivo", "Warp 2×", "Warp 4×"};
+        String[] values = {"balanced", "responsive"};
+        String[] labels = {"Equilibrado", "Responsivo"};
         String[] hints = {
                 "Sincroniza com a tela. Mais liso, um pouco mais de atraso.",
                 "Mostra o quadro mais novo assim que chega. Menos atraso.",
-                "Pede ao PC o dobro do fps e mostra o mais recente. Menos atraso, mais carga no PC e na rede.",
-                "Pede ao PC 4× o fps. O menor atraso, mas só se o PC e a rede aguentarem.",
         };
         String current = PreferenceConfiguration.getLatencyMode(prefs);
         int idx = 0;
