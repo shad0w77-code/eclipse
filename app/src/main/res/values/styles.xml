@@ -56,6 +56,10 @@
     </style>
 
     <style name="SettingsTheme" parent="Theme.AppCompat.NoActionBar">
+        <!-- PC Cloud accent for checkboxes, switches, sliders and dialogs -->
+        <item name="colorAccent">@color/pccloud_accent</item>
+        <item name="colorPrimary">@color/pccloud_accent</item>
+        <item name="android:colorAccent">@color/pccloud_accent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorBackground">@android:color/transparent</item>

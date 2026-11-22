@@ -355,6 +355,44 @@ public class StreamSettings extends AppCompatActivity {
         }
 
 
+        // PC Cloud: show the current resolution / fps / bitrate under their titles
+        private final android.content.SharedPreferences.OnSharedPreferenceChangeListener summaryUpdater =
+                (sp, key) -> refreshValueSummaries();
+
+        private void refreshValueSummaries() {
+            for (String key : new String[]{PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.FPS_PREF_STRING}) {
+                ListPreference list = findPreference(key);
+                if (list != null) {
+                    CharSequence entry = list.getEntry();
+                    list.setSummary(entry != null ? entry : list.getValue());
+                }
+            }
+            Preference bitrate = findPreference(PreferenceConfiguration.BITRATE_PREF_STRING);
+            if (bitrate != null && getPreferenceManager().getSharedPreferences() != null) {
+                int kbps = getPreferenceManager().getSharedPreferences().getInt(PreferenceConfiguration.BITRATE_PREF_STRING, 0);
+                if (kbps > 0) {
+                    bitrate.setSummary(java.lang.String.format(java.util.Locale.US, "%d Mbps", Math.round(kbps / 1000f)));
+                }
+            }
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            refreshValueSummaries();
+            if (getPreferenceManager().getSharedPreferences() != null) {
+                getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(summaryUpdater);
+            }
+        }
+
+        @Override
+        public void onPause() {
+            if (getPreferenceManager().getSharedPreferences() != null) {
+                getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(summaryUpdater);
+            }
+            super.onPause();
+        }
+
         // PC Cloud: one-tap quality profiles that set resolution, frame rate and bitrate together
         private void setupQualityPresets() {
             ListPreference presetPref = findPreference(PreferenceConfiguration.PCCLOUD_PRESET_PREF_STRING);
