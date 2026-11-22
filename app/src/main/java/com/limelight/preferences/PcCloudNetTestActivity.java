@@ -79,6 +79,7 @@ public class PcCloudNetTestActivity extends Activity {
             net = test.run(host, new PcCloudNetTest.Listener() {
                 @Override
                 public void onLatency(float avgMs, float jitterMs) {
+                    android.util.Log.i("PcCloudNetTest", String.format(Locale.US, "latency %.1f ms jitter %.1f ms", avgMs, jitterMs));
                     ui(() -> {
                         stepLog.append(String.format(Locale.US, "Latência: %.1f ms (variação %.1f ms)\n", avgMs, jitterMs));
                         steps.setText(stepLog);
@@ -98,6 +99,9 @@ public class PcCloudNetTestActivity extends Activity {
 
                 @Override
                 public void onStepDone(int index, PcCloudNetTest.StepResult r) {
+                    android.util.Log.i("PcCloudNetTest", String.format(Locale.US,
+                            "step %d target=%d kbps achieved=%.1f Mbps loss=%.2f%% maxGap=%d ms passed=%b",
+                            index, r.targetKbps, r.achievedMbps, r.lossPct, r.maxGapMs, r.passed));
                     ui(() -> {
                         stepLog.append(String.format(Locale.US, "%s %3d Mbps → recebeu %.0f Mbps, perda %.1f%%, pausa máx %d ms\n",
                                 r.passed ? "✓" : "✗", r.targetKbps / 1000, r.achievedMbps, r.lossPct, r.maxGapMs));

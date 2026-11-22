@@ -92,10 +92,16 @@ public class PcCloudNetTest {
 
             // 2) Bursts at increasing rates; stop at the first failure
             sock.setSoTimeout(100);
+            int nextId = 1;
             for (int i = 0; i < STEPS_KBPS.length && !cancelled; i++) {
                 int kbps = STEPS_KBPS[i];
                 listener.onStepStart(i, kbps);
-                StepResult step = runStep(sock, i + 1, kbps, listener);
+                StepResult step = runStep(sock, nextId++, kbps, listener);
+                if (!step.passed && !cancelled) {
+                    // One Wi-Fi hiccup shouldn't decide the result: retry the step once
+                    SystemClock.sleep(500);
+                    step = runStep(sock, nextId++, kbps, listener);
+                }
                 listener.onStepDone(i, step);
                 if (!step.passed) {
                     break;
@@ -163,7 +169,9 @@ public class PcCloudNetTest {
         r.achievedMbps = bytes * 8f / seconds / 1e6f;
         r.lossPct = total > 0 ? Math.max(0, (1f - (float) received / total) * 100f) : 100f;
         r.maxGapMs = maxGapMs;
-        r.passed = total > 0 && r.lossPct <= 1f && r.achievedMbps >= kbps / 1000f * 0.9f && maxGapMs < 60;
+        // Short pauses (tens of ms) are normal for Wi-Fi and the PC's packet pacing; only a long
+        // one would be visible as a stutter in a real stream
+        r.passed = total > 0 && r.lossPct <= 1f && r.achievedMbps >= kbps / 1000f * 0.9f && maxGapMs < 100;
         return r;
     }
 }
