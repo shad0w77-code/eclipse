@@ -3,6 +3,7 @@ package com.limelight.preferences;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.view.Display;
 
@@ -141,9 +142,9 @@ public class PreferenceConfiguration {
 
     static final String DEFAULT_RESOLUTION = "1280x720";
     static final String DEFAULT_FPS = "60";
-    private static final boolean DEFAULT_ENABLE_ULTRA_LOW_LATENCY = false;
+    private static final boolean DEFAULT_ENABLE_ULTRA_LOW_LATENCY = true; // PC Cloud: on by default
     private static final boolean DEFAULT_ENFORCE_DISPLAY_MODE = false;
-    private static final boolean DEFAULT_USE_VIRTUAL_DISPLAY = false;
+    private static final boolean DEFAULT_USE_VIRTUAL_DISPLAY = true; // PC Cloud: on by default
     private static final String DEFAULT_VIDEO_SCALE_MODE = "fit";
     private static final boolean DEFAULT_AUTO_INVERT_VIDEO_RESOLUTION = true;
     private static final int DEFAULT_RESOLUTION_SCALE_FACTOR = 100;
@@ -716,10 +717,62 @@ private static int getFramePacingValue(Context context) {
         return readPreferences(context, null);
     }
 
+    /**
+     * PC Cloud: on first launch (no resolution chosen yet), default to the display's native
+     * resolution and the highest refresh rate that resolution supports.
+     */
+    public static void applyPcCloudDeviceDefaults(Context context, SharedPreferences prefs) {
+        if (prefs.contains(RESOLUTION_PREF_STRING) || prefs.contains(LEGACY_RES_FPS_PREF_STRING)
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
+        try {
+            DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+            if (display == null) {
+                return;
+            }
+
+            int bestW = 0, bestH = 0;
+            for (Display.Mode m : display.getSupportedModes()) {
+                int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+                int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+                if ((long) w * h > (long) bestW * bestH) {
+                    bestW = w;
+                    bestH = h;
+                }
+            }
+            if (bestW == 0) {
+                return;
+            }
+
+            float bestFps = 0;
+            for (Display.Mode m : display.getSupportedModes()) {
+                int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
+                int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+                if (w == bestW && h == bestH) {
+                    bestFps = Math.max(bestFps, m.getRefreshRate());
+                }
+            }
+            int fps = Math.round(bestFps);
+            if (fps < 30) {
+                fps = 60;
+            }
+
+            prefs.edit()
+                    .putString(RESOLUTION_PREF_STRING, bestW + "x" + bestH)
+                    .putString(FPS_PREF_STRING, Integer.toString(fps))
+                    .apply();
+        } catch (RuntimeException ignored) {
+            // Fall back to the stock defaults
+        }
+    }
+
     public static PreferenceConfiguration readPreferences(Context context, SharedPreferences prefs) {
         if (prefs == null) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
+        applyPcCloudDeviceDefaults(context, prefs);
         PreferenceConfiguration config = new PreferenceConfiguration();
 
         // Migrate legacy preferences to the new locations

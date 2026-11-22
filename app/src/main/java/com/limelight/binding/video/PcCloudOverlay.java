@@ -61,6 +61,15 @@ public class PcCloudOverlay {
         return level >= LEVEL_DETAILED ? LEVEL_MINIMAL : level + 1;
     }
 
+    public static String levelName(int level) {
+        switch (level) {
+            case LEVEL_MINIMAL: return "Mínimo";
+            case LEVEL_COMPACT: return "Compacto";
+            case LEVEL_DETAILED: return "Detalhado";
+            default: return "Desligado";
+        }
+    }
+
     /** Must be called on the UI thread. */
     public CharSequence render(PcCloudStats s, int level) {
         recordHistory(s);

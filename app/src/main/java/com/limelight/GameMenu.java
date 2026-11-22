@@ -314,6 +314,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     }
                 }));
 
+        // PC Cloud: step through the overlay levels and reopen the menu so it can be pressed again
+        options.add(new MenuOption("Overlay: " + game.getPerfOverlayLevelName() + " ▸", () -> {
+            game.cyclePerfOverlay();
+            game.runOnUiThread(() -> showMenu(device));
+        }));
+
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
                 game::toggleKeyboard));
 

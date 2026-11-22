@@ -147,6 +147,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             setShouldDockBigOverlays(false);
         }
 
+        // PC Cloud: pick the device's native resolution / max refresh rate before the XML
+        // defaults (720p60) get written on first run
+        com.limelight.preferences.PreferenceConfiguration.applyPcCloudDeviceDefaults(
+                this, PreferenceManager.getDefaultSharedPreferences(this));
+
         // Set default preferences if we've never been run
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 

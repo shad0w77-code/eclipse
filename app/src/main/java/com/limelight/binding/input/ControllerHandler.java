@@ -2604,6 +2604,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap &= ~ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
+            if (context.overlayComboR3Consumed) {
+                context.overlayComboR3Consumed = false;
+                return true;
+            }
             context.inputMap &= ~ControllerPacket.RS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_MEDIA_RECORD: // Xbox Series X Share button
@@ -2826,6 +2830,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap |= ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
+            // PC Cloud: Select+R3 cycles the performance overlay; R3 is not sent to the host
+            if ((context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
+                if (event.getRepeatCount() == 0) {
+                    context.overlayComboR3Consumed = true;
+                    gestures.cyclePerfOverlay();
+                }
+                return true;
+            }
             context.inputMap |= ControllerPacket.RS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_MEDIA_RECORD: // Xbox Series X Share button
@@ -3168,6 +3180,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public boolean hasJoystickAxes;
         public boolean pendingExit;
         public boolean isDualShockStandaloneTouchpad;
+        // PC Cloud: R3 was consumed by the Select+R3 overlay shortcut, so swallow its release too
+        public boolean overlayComboR3Consumed;
 
         public int emulatingButtonFlags = 0;
         public boolean hasSelect;

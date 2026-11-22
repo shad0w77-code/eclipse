@@ -3963,6 +3963,38 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(() -> pcCloudOverlayText.setText(pcCloudOverlay.render(stats, pcCloudLevel)));
     }
 
+    /**
+     * Controller shortcut and game menu entry: Off -> Minimal -> Compact -> Detailed -> Off.
+     * Turning it off only lasts for this session; the "show stats" setting decides the default.
+     */
+    @Override
+    public void cyclePerfOverlay() {
+        runOnUiThread(() -> {
+            if (!prefConfig.enablePerfOverlay) {
+                pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_MINIMAL;
+                prefConfig.enablePerfOverlay = true;
+            } else if (pcCloudLevel >= com.limelight.binding.video.PcCloudOverlay.LEVEL_DETAILED) {
+                prefConfig.enablePerfOverlay = false;
+            } else {
+                pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.nextLevel(pcCloudLevel);
+            }
+            if (prefConfig.enablePerfOverlay) {
+                android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                        .putInt(PCCLOUD_LEVEL_PREF, pcCloudLevel).apply();
+                performanceOverlayView.setVisibility(View.VISIBLE);
+                pcCloudOverlayText.setVisibility(View.VISIBLE);
+                applyPcCloudLevelLayout();
+            } else {
+                performanceOverlayView.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    public String getPerfOverlayLevelName() {
+        return com.limelight.binding.video.PcCloudOverlay.levelName(
+                prefConfig.enablePerfOverlay ? pcCloudLevel : 0);
+    }
+
     // Minimal and detailed sit in the top-right corner; compact is centered along the top edge
     private void applyPcCloudLevelLayout() {
         android.widget.LinearLayout.LayoutParams params =
