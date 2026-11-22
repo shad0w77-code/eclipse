@@ -9,4 +9,7 @@ public interface GameGestures {
 
     /** PC Cloud: advance the performance overlay to its next level (controller shortcut). */
     default void cyclePerfOverlay(){};
+
+    /** PC Cloud: press the RivaTuner OSD hotkey (=) on the PC (controller shortcut). */
+    default void toggleRivaTunerOsd(){};
 }

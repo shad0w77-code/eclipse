@@ -292,28 +292,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
         options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
 
-        options.add(new MenuOption(getString(R.string.game_menu_upload_clipboard), true,
-                () -> game.sendClipboard(true)));
-
-        options.add(new MenuOption(getString(R.string.game_menu_fetch_clipboard), true,
-                () -> game.getClipboard(0)));
-
-        options.add(new MenuOption(getString(R.string.game_menu_server_cmd), true,
-                () -> {
-                    ArrayList<String> serverCmds = game.getServerCmds();
-                    if (serverCmds.isEmpty()) {
-                        int themeResId = game.getApplicationInfo().theme;
-                        Context themedContext = new ContextThemeWrapper(dialogScreenContext, themeResId);
-                        new AlertDialog.Builder(themedContext)
-                                .setTitle(R.string.game_dialog_title_server_cmd_empty)
-                                .setMessage(R.string.game_dialog_message_server_cmd_empty)
-                                .show();
-                    } else {
-                        hideMenu();
-                        this.showServerCmd(serverCmds);
-                    }
-                }));
-
         // PC Cloud: toggle the PC's RivaTuner overlay through an Apollo server command whose name
         // mentions RivaTuner (see tools/host/rtss-toggle.ps1)
         options.add(new MenuOption(getString(R.string.pccloud_menu_rivatuner), true, () -> {
@@ -332,6 +310,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     .show();
         }));
 
+        // PC Cloud: show/hide the RivaTuner on-screen display by pressing its hotkey (=) on the PC
+        options.add(new MenuOption(getString(R.string.pccloud_menu_rivatuner_osd), true,
+                game::toggleRivaTunerOsd));
+
         // PC Cloud: step through the overlay levels and reopen the menu so it can be pressed again
         options.add(new MenuOption("Overlay: " + game.getPerfOverlayLevelName() + " ▸", () -> {
             game.cyclePerfOverlay();
@@ -340,9 +322,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
                 game::toggleKeyboard));
-
-        options.add(new MenuOption(getString(game.isZoomModeEnabled() ? R.string.game_menu_disable_zoom_mode : R.string.game_menu_enable_zoom_mode), true,
-                game::toggleZoomMode));
 
         if (dialogScreenContext == game) {
             options.add(new MenuOption(getString(R.string.game_menu_rotate_screen), true,

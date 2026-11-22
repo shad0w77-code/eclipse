@@ -3989,6 +3989,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
     }
 
+    /** PC Cloud: press "=" on the PC, the RivaTuner hotkey that shows/hides its OSD. */
+    @Override
+    public void toggleRivaTunerOsd() {
+        if (conn == null) return;
+        runOnUiThread(() -> sendKeys(new short[]{(short) 0xBB}));
+    }
+
     /**
      * Controller shortcut and game menu entry: Off -> Minimal -> Compact -> Detailed -> Off.
      * Turning it off only lasts for this session; the "show stats" setting decides the default.
