@@ -13,11 +13,11 @@
             android:title="@string/pccloud_preset_title"
             android:summary="%s"
             app:iconSpaceReserved="false" />
-    <Preference
-      android:key="pccloud_device_test"
-      android:title="@string/pccloud_device_test_title"
-      android:summary="@string/pccloud_device_test_summary"
-      app:iconSpaceReserved="false" />
+        <Preference
+            android:key="pccloud_device_test"
+            android:title="@string/pccloud_device_test_title"
+            android:summary="@string/pccloud_device_test_summary"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="pccloud_cat_image"
@@ -181,7 +181,6 @@
         <PreferenceCategory
             android:key="category_video_settings"
             android:title="@string/category_video_settings"
-            app:initialExpandedChildrenCount="3"
             app:iconSpaceReserved="false">
             <com.limelight.preferences.SeekBarPreference
                 android:dialogMessage="@string/summary_seekbar_metered_bitrate"
@@ -345,7 +344,6 @@
         <PreferenceCategory
             android:key="category_gamepad_settings"
             android:title="@string/category_gamepad_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="true"
@@ -438,7 +436,6 @@
         <PreferenceCategory
             android:key="category_input_settings"
             android:title="@string/category_input_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -556,7 +553,6 @@
         </PreferenceCategory>
         <PreferenceCategory
             android:title="@string/category_general_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -580,7 +576,6 @@
         <PreferenceCategory
             android:key="category_ui_settings"
             android:title="@string/category_ui_settings"
-            app:initialExpandedChildrenCount="3"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -692,7 +687,6 @@
         <PreferenceCategory
             android:key="category_onscreen_controls"
             android:title="@string/category_on_screen_controls_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="true"
@@ -775,7 +769,6 @@
         <PreferenceCategory
             android:key="category_special_key_layout"
             android:title="@string/title_special_key_layout"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -835,7 +828,6 @@
         <PreferenceCategory
             android:key="category_virtual_trackpad_settings"
             android:title="@string/title_virtual_trackpad_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -903,7 +895,6 @@
         <PreferenceCategory
             android:key="category_perf_monitor_settings"
             android:title="@string/category_perf_monitor_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <CheckBoxPreference
                 android:defaultValue="false"
@@ -916,7 +907,6 @@
         <PreferenceCategory
             android:key="category_advanced_settings"
             android:title="@string/category_advanced_settings"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <ListPreference
                 android:defaultValue="auto"
@@ -954,7 +944,6 @@
         <PreferenceCategory
             android:key="category_settings_misc"
             android:title="@string/title_settings_misc"
-            app:initialExpandedChildrenCount="1"
             app:iconSpaceReserved="false">
             <Preference
                 android:key="import_special_button_file"
