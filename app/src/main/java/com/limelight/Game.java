@@ -235,6 +235,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private TextView pcCloudOverlayText;
     private com.limelight.binding.video.PcCloudOverlay pcCloudOverlay;
     private int pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT;
+    private final com.limelight.binding.video.PcCloudBitrateAdvisor bitrateAdvisor =
+            new com.limelight.binding.video.PcCloudBitrateAdvisor();
 
     private MediaCodecDecoderRenderer decoderRenderer;
     private boolean reportedCrash;
@@ -677,6 +679,22 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         // We must use commit because the app will crash when we return from this function
                         tombstonePrefs.edit().putInt("CrashCount", tombstonePrefs.getInt("CrashCount", 0) + 1).commit();
                         reportedCrash = true;
+                    }
+
+                    @Override
+                    public void notifyDecoderUnrecoverable() {
+                        // PC Cloud (from NyxPlay): end the session with a message instead of
+                        // leaving a frozen picture on screen
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed() || displayedFailureDialog) {
+                                return;
+                            }
+                            displayedFailureDialog = true;
+                            LimeLog.severe("Video decoder could not be recovered");
+                            stopConnection();
+                            Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
+                                    getResources().getString(R.string.video_decoder_init_failed), true);
+                        });
                     }
                 },
                 tombstonePrefs.getInt("CrashCount", 0),
@@ -1717,6 +1735,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        // PC Cloud: leave a bitrate suggestion for the game list if this session warrants one
+        bitrateAdvisor.finishSession(this);
 
         instance = null;
         timerHandler.removeCallbacksAndMessages(null);
@@ -3960,7 +3981,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onPcCloudStats(final com.limelight.binding.video.PcCloudStats stats) {
-        runOnUiThread(() -> pcCloudOverlayText.setText(pcCloudOverlay.render(stats, pcCloudLevel)));
+        runOnUiThread(() -> {
+            bitrateAdvisor.record(stats);
+            if (prefConfig.enablePerfOverlay) {
+                pcCloudOverlayText.setText(pcCloudOverlay.render(stats, pcCloudLevel));
+            }
+        });
     }
 
     /**

@@ -721,6 +721,12 @@ private static int getFramePacingValue(Context context) {
      * PC Cloud: on first launch (no resolution chosen yet), default to the display's native
      * resolution and the highest refresh rate that resolution supports.
      */
+    /** PC Cloud: used by the bitrate advisor when the user accepts a suggestion. */
+    public static void setBitrateKbps(Context context, int kbps) {
+        SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
+        prefs.edit().putInt(BITRATE_PREF_STRING, kbps).apply();
+    }
+
     public static void applyPcCloudDeviceDefaults(Context context, SharedPreferences prefs) {
         if (prefs.contains(RESOLUTION_PREF_STRING) || prefs.contains(LEGACY_RES_FPS_PREF_STRING)
                 || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {

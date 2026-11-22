@@ -161,19 +161,42 @@ public class ShortcutHelper {
     }
 
     @TargetApi(Build.VERSION_CODES.O)
+    /**
+     * Launchers mask adaptive icons to the inner ~66% of the bitmap, which chops portrait box art.
+     * Center-crop the art to a square and place it inside that safe zone on a dark backdrop.
+     */
+    private static Bitmap fitIntoAdaptiveIcon(Bitmap art) {
+        final int size = 432; // 108dp at xxxhdpi
+        final int inner = (int) (size * 0.70f);
+        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+        canvas.drawColor(0xFF0B1220);
+
+        int side = Math.min(art.getWidth(), art.getHeight());
+        int left = (art.getWidth() - side) / 2;
+        int top = (art.getHeight() - side) / 2;
+        android.graphics.Rect src = new android.graphics.Rect(left, top, left + side, top + side);
+        int offset = (size - inner) / 2;
+        android.graphics.Rect dst = new android.graphics.Rect(offset, offset, offset + inner, offset + inner);
+        canvas.drawBitmap(art, src, dst, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
+
     public boolean createPinnedGameShortcut(ComputerDetails computer, NvApp app, Bitmap iconBits) {
         if (sm.isRequestPinShortcutSupported()) {
             Icon appIcon;
 
             if (iconBits != null) {
-                appIcon = Icon.createWithAdaptiveBitmap(iconBits);
+                appIcon = Icon.createWithAdaptiveBitmap(fitIntoAdaptiveIcon(iconBits));
             } else {
                 appIcon = Icon.createWithResource(context, R.mipmap.ic_pc_scut);
             }
 
+            // PC Cloud: the home-screen label is just the game name; the PC goes in the long label
             ShortcutInfo sInfo = new ShortcutInfo.Builder(context, getShortcutIdForGame(computer, app))
                 .setIntent(ServerHelper.createAppShortcutIntent(context, computer, app))
-                .setShortLabel(app.getAppName() + " (" + computer.name + ")")
+                .setShortLabel(app.getAppName())
+                .setLongLabel(app.getAppName() + " (" + computer.name + ")")
                 .setIcon(appIcon)
                 .build();
 

@@ -809,7 +809,23 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         this.videoFormat = format;
         this.refreshRate = redrawRate;
 
+        // PC Cloud (from NyxPlay): without a usable Surface the codec would run blind, so fail early
+        if (renderTarget == null || !renderTarget.isValid()) {
+            LimeLog.warning("No valid Surface available for the video decoder");
+            return -6;
+        }
+
         return initializeDecoder(false);
+    }
+
+    // PC Cloud (from NyxPlay): called when the decoder cannot be brought back (e.g. the Surface is
+    // gone). Instead of silently freezing the video, let the listener end the session cleanly.
+    private void abandonCodecRecovery() {
+        stopping = true;
+        codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
+        if (crashListener != null) {
+            crashListener.notifyDecoderUnrecoverable();
+        }
     }
 
     // All threads that interact with the MediaCodec instance must call this function regularly!
@@ -869,8 +885,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         e.printStackTrace();
 
                         // Our Surface is probably invalid, so just stop
-                        stopping = true;
-                        codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
+                        abandonCodecRecovery();
                     } catch (IllegalStateException e) {
                         e.printStackTrace();
 
@@ -892,8 +907,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         e.printStackTrace();
 
                         // Our Surface is probably invalid, so just stop
-                        stopping = true;
-                        codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
+                        abandonCodecRecovery();
                     } catch (IllegalStateException e) {
                         e.printStackTrace();
 
@@ -906,7 +920,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 // throw away the old decoder and reinitialize a new one from scratch.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_RESET) {
                     LimeLog.warning("Trying to recreate decoder after CodecException");
-                    videoDecoder.release();
+                    if (videoDecoder != null) {
+                        try {
+                            videoDecoder.release();
+                        } catch (RuntimeException ignored) {}
+                        videoDecoder = null;
+                    }
 
                     try {
                         int err = initializeDecoder(true);
@@ -918,8 +937,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         e.printStackTrace();
 
                         // Our Surface is probably invalid, so just stop
-                        stopping = true;
-                        codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
+                        abandonCodecRecovery();
                     } catch (IllegalStateException e) {
                         // If we failed to recover after all of these attempts, just crash
                         if (!reportedCrash) {
@@ -1834,7 +1852,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         // Flip stats windows roughly every second
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
-            if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
+            // PC Cloud: always gather stats; they also feed the bitrate advisor when the
+            // overlay is hidden (the cost is one small string per second)
+            {
                 VideoStats lastTwo = new VideoStats();
                 lastTwo.add(lastWindowVideoStats);
                 lastTwo.add(activeWindowVideoStats);
@@ -1941,8 +1961,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 String fullLog = sb.toString();
                 if(prefs.enablePerfOverlay) {
                     perfListener.onPerfUpdate(fullLog);
-                    perfListener.onPcCloudStats(buildPcCloudStats(lastTwo, fps, decodeTimeMs, rttInfo));
                 }
+                perfListener.onPcCloudStats(buildPcCloudStats(lastTwo, fps, decodeTimeMs, rttInfo));
                 // Best latency is only met at requested highest fps, rest can be ignored
                 Boolean targetFpsMatched = ((int) fps.totalFps == (int) prefs.fps);
                 if(minDecodeTime > decodeTimeMs && targetFpsMatched) {
