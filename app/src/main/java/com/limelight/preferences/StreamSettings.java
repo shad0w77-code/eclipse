@@ -330,6 +330,65 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             initializePreferences();
+            hideUnusedPreferences();
+        }
+
+        // PC Cloud: options this app doesn't offer (touch, on-screen controls, clipboard, 3D,
+        // developer tools...). Hidden rather than deleted, so their code and defaults still work.
+        private static final String[] HIDDEN_KEYS = {
+                // touch and trackpad
+                "pccloud_cat_touch", "mouse_mode_list", "checkbox_multi_touch_gestures",
+                "seekbar_trackpad_sensitivity_x", "seekbar_trackpad_sensitivity_y",
+                "checkbox_trackpad_drag_drop_vibration", "seekbar_trackpad_drag_drop_threshold",
+                "checkbox_trackpad_swap_axis", "category_virtual_trackpad_settings",
+                // on-screen controls, special keys and the virtual keyboard
+                "checkbox_show_onscreen_controls", "category_onscreen_controls", "category_special_key_layout",
+                "seekbar_keyboard_axi_opacity", "onscreen_keyboard_autofit", "seekbar_onscreen_keyboard_height",
+                "seekbar_onscreen_keyboard_width", "list_onscreen_keyboard_align_mode",
+                "checkbox_enable_sticky_modifier_key_virtual_keyboard",
+                // clipboard
+                "checkbox_smart_clipboard_sync", "checkbox_smart_clipboard_sync_toast", "checkbox_hide_clipboard_content",
+                // 3D and external display
+                "render_mode_list", "parallax_depth", "convergence_ratio", "balance_shift", "checkbox_enable_fullexdisplay",
+                // zoom and floating button
+                "checkbox_show_overlay_zoom_toggle_button", "checkbox_remember_zoom_pan", "checkbox_enable_floating_button",
+                // physical keyboard quirks
+                "checkbox_force_qwerty", "checkbox_back_as_meta", "checkbox_right_alt_as_meta",
+                "checkbox_ignore_synth_events", "checkbox_enable_commit_text",
+                // developer tools and rarely used
+                "checkbox_enable_perf_logging", "import_special_button_file", "pref_debug_info",
+                "checkbox_gamepad_motion_fallback", "seekbar_metered_bitrate_kbps",
+        };
+
+        private void hideUnusedPreferences() {
+            for (String key : HIDDEN_KEYS) {
+                Preference p = findPreference(key);
+                if (p != null) {
+                    p.setVisible(false);
+                }
+            }
+            hideEmptyGroups(getPreferenceScreen());
+        }
+
+        /** Hides groups whose children are all hidden; returns true if the group has visible content. */
+        private boolean hideEmptyGroups(androidx.preference.PreferenceGroup group) {
+            boolean anyVisible = false;
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                Preference child = group.getPreference(i);
+                if (!child.isVisible()) {
+                    continue;
+                }
+                if (child instanceof androidx.preference.PreferenceGroup) {
+                    if (hideEmptyGroups((androidx.preference.PreferenceGroup) child)) {
+                        anyVisible = true;
+                    } else {
+                        child.setVisible(false);
+                    }
+                } else {
+                    anyVisible = true;
+                }
+            }
+            return anyVisible;
         }
 
         // PC Cloud: preferences were regrouped, so remove them from whatever group holds them
