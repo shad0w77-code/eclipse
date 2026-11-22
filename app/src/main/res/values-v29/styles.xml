@@ -4,6 +4,21 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <!-- Avoid some systems like MIUI which break the visibility of games title -->
         <item name="android:forceDarkAllowed">false</item>
+
+        <!-- PC Cloud palette (Material 3 roles), so switches, sliders and buttons use cyan -->
+        <item name="colorPrimary">@color/pccloud_accent</item>
+        <item name="colorOnPrimary">@color/pccloud_background</item>
+        <item name="colorPrimaryContainer">@color/pccloud_accent</item>
+        <item name="colorOnPrimaryContainer">@color/pccloud_background</item>
+        <item name="colorSecondary">@color/pccloud_accent</item>
+        <item name="colorOnSecondary">@color/pccloud_background</item>
+        <item name="colorSecondaryContainer">@color/pccloud_surface</item>
+        <item name="colorOnSecondaryContainer">@color/pccloud_accent</item>
+        <item name="colorTertiary">@color/pccloud_accent</item>
+        <item name="colorAccent">@color/pccloud_accent</item>
+        <item name="colorControlActivated">@color/pccloud_accent</item>
+        <item name="android:colorAccent">@color/pccloud_accent</item>
+        <item name="android:colorControlActivated">@color/pccloud_accent</item>
     </style>
 
     <style name="SettingsTheme" parent="AppTheme">

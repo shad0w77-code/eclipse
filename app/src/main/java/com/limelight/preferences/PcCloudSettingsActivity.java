@@ -170,6 +170,13 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
                 render();
             }));
         }
+        if ("custom".equals(preset)) {
+            // Shows that the values were tuned by hand (or by the test); not clickable
+            TextView custom = chip("Personalizado", true, null);
+            custom.setFocusable(false);
+            custom.setClickable(false);
+            chips.addView(custom);
+        }
         hero.addView(chips);
 
         TextView test = text("  Testar rede", 13, BG, true);
@@ -192,7 +199,8 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         int[][] std = {{2560, 1440}, {1920, 1080}, {1280, 720}};
         String[] names = {"1440p", "1080p", "720p"};
         for (int i = 0; i < std.length; i++) {
-            if (std[i][1] < nativeMode[1]) options.add(new String[]{std[i][0] + "x" + std[i][1], names[i]});
+            // Compare by width: phones are wider than 16:9, so 2560x1440 still fits a 3088x1440 screen
+            if (std[i][0] < nativeMode[0]) options.add(new String[]{std[i][0] + "x" + std[i][1], names[i]});
         }
         boolean known = false;
         for (String[] o : options) known |= o[0].equals(current);
