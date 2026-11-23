@@ -28,8 +28,8 @@ android {
         minSdk 21
         targetSdk 34
 
-        versionName "20.2.6"
-        versionCode = 57
+        versionName "1.0"
+        versionCode = 58
 
         // PC Cloud: ship only English and Portuguese (other translations stay in the source tree)
         resourceConfigurations += ['en', 'pt', 'pt-rBR']
