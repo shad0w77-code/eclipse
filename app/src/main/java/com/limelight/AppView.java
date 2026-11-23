@@ -823,6 +823,17 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     @Override
     public void receiveAbsListView(AbsListView listView) {
         appListView = listView;
+        if (tvHome && listView instanceof android.widget.GridView) {
+            // PC Cloud: size the game cards from the space the screen has left, on any screen
+            View container = findViewById(R.id.appFragmentContainer);
+            android.widget.GridView grid = (android.widget.GridView) listView;
+            container.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot || r - l != or - ol) {
+                    v.post(() -> fitGameCards(grid, v.getHeight()));
+                }
+            });
+            container.post(() -> fitGameCards(grid, container.getHeight()));
+        }
         listView.setAdapter(appGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override
@@ -856,6 +867,19 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
         registerForContextMenu(listView);
         listView.requestFocus();
+    }
+
+    /** PC Cloud: cards as tall as the game row allows (box-art ratio 170:220), within limits. */
+    private void fitGameCards(android.widget.GridView grid, int containerHeight) {
+        if (appGridAdapter == null || containerHeight <= 0) {
+            return;
+        }
+        float d = getResources().getDisplayMetrics().density;
+        int h = containerHeight - grid.getPaddingTop() - grid.getPaddingBottom() - Math.round(8 * d);
+        h = Math.max(Math.round(120 * d), Math.min(h, Math.round(340 * d)));
+        int w = Math.round(h * 170f / 220f);
+        grid.setColumnWidth(w);
+        appGridAdapter.setFitItemSize(w, h);
     }
 
     /** PC Cloud: the focused game, or the first one when nothing is focused (touch). */

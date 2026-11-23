@@ -57,10 +57,27 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
 
     public abstract void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, T obj);
 
+    // PC Cloud: card size fitted to the screen (0 = use the layout's own size)
+    private int fitItemWidth, fitItemHeight;
+
+    public void setFitItemSize(int widthPx, int heightPx) {
+        fitItemWidth = widthPx;
+        fitItemHeight = heightPx;
+        notifyDataSetChanged();
+    }
+
     @Override
     public View getView(int i, View convertView, ViewGroup viewGroup) {
         if (convertView == null) {
             convertView = inflater.inflate(layoutId, viewGroup, false);
+        }
+        if (fitItemHeight > 0) {
+            ViewGroup.LayoutParams lp = convertView.getLayoutParams();
+            if (lp != null && (lp.width != fitItemWidth || lp.height != fitItemHeight)) {
+                lp.width = fitItemWidth;
+                lp.height = fitItemHeight;
+                convertView.setLayoutParams(lp);
+            }
         }
 
         ImageView imgView = convertView.findViewById(R.id.grid_image);

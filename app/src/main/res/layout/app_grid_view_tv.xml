@@ -13,5 +13,7 @@
     android:focusableInTouchMode="true"
     android:listSelector="@drawable/pccloud_grid_selector"
     android:drawSelectorOnTop="true"
+    android:overScrollMode="never"
+    android:scrollbars="none"
     android:clipToPadding="false"
     android:paddingTop="6dp" />

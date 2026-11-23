@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- PC Cloud: home for short landscape screens (phones). Games on the left, quick settings
      stacked on the right, touchable button hints at the bottom. TVs use layout-h480dp. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/pccloud_background"
-    android:clipChildren="false"
-    android:fillViewport="true"
-    android:fitsSystemWindows="true">
-
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:fitsSystemWindows="true"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:orientation="vertical"
@@ -95,7 +89,8 @@
             <FrameLayout
                 android:id="@+id/appFragmentContainer"
                 android:layout_width="match_parent"
-                android:layout_height="232dp" />
+                android:layout_height="0dp"
+                android:layout_weight="1" />
         </LinearLayout>
 
         <LinearLayout
@@ -137,4 +132,3 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal" />
 </LinearLayout>
-</ScrollView>
