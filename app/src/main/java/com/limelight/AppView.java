@@ -319,6 +319,17 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         // PC Cloud: the big-card home is used on phones too (landscape only)
         tvHome = true;
         setContentView(tvHome ? R.layout.activity_app_view_tv : R.layout.activity_app_view);
+        if (tvHome) {
+            // PC Cloud: keep the layout's own margins and only add room for a camera cutout
+            // (the system bars are hidden, so their insets are ignored on purpose)
+            View root = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+            final int pl = root.getPaddingLeft(), pt = root.getPaddingTop(), pr = root.getPaddingRight(), pb = root.getPaddingBottom();
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                androidx.core.graphics.Insets c = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(pl + c.left, pt + c.top, pr + c.right, pb + c.bottom);
+                return insets;
+            });
+        }
 
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
