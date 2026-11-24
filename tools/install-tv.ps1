@@ -3,8 +3,8 @@
   Compila o PC Cloud (release) e instala numa TV/TV stick pela rede via ADB.
 
 .EXAMPLE
-  .\tools\install-tv.ps1 -Ip 192.168.3.5
-  .\tools\install-tv.ps1 -Ip 192.168.3.5 -SemBuild   # so instala o ultimo APK compilado
+  .\tools\install-tv.ps1 -Ip 192.168.1.100
+  .\tools\install-tv.ps1 -Ip 192.168.1.100 -SemBuild   # so instala o ultimo APK compilado
 
 .NOTES
   Na TV: ative Opcoes do desenvolvedor > Depuracao ADB (e "Depuracao pela rede", se existir).
@@ -22,19 +22,61 @@ $ErrorActionPreference = 'Continue'
 
 # O ndk-build nao aceita espacos no caminho, entao compilamos por uma juncao sem espacos.
 $repo = Split-Path -Parent $PSScriptRoot
-$junction = 'D:\ArtemisFork'
 if ($repo -match ' ') {
+    $parent = Split-Path -Parent $repo
+    $junction = Join-Path ([IO.Path]::GetPathRoot($parent)) ((Split-Path -Leaf $parent) -replace '\s+', '')
     if (-not (Test-Path $junction)) {
-        New-Item -ItemType Junction -Path $junction -Target (Split-Path -Parent $repo) | Out-Null
+        New-Item -ItemType Junction -Path $junction -Target $parent | Out-Null
     }
     $buildRoot = Join-Path $junction (Split-Path -Leaf $repo)
 } else {
     $buildRoot = $repo
 }
 
-if (-not $env:JAVA_HOME) { $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot' }
-if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = 'D:\Android\Sdk' }
-$adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
+if (-not $env:JAVA_HOME) {
+    $jdk = @("$env:ProgramFiles\Microsoft", "$env:ProgramFiles\Eclipse Adoptium", "$env:ProgramFiles\Java") |
+        Where-Object { Test-Path $_ } |
+        ForEach-Object { Get-ChildItem $_ -Directory -Filter 'jdk-17*' -ErrorAction SilentlyContinue } |
+        Sort-Object Name -Descending |
+        Select-Object -First 1
+    if ($jdk) {
+        $env:JAVA_HOME = $jdk.FullName
+    } elseif (-not (Get-Command java -ErrorAction SilentlyContinue)) {
+        throw 'JDK 17 nao encontrado. Defina JAVA_HOME ou adicione o Java 17 ao PATH.'
+    }
+}
+
+if (-not $env:ANDROID_HOME) {
+    if ($env:ANDROID_SDK_ROOT -and (Test-Path $env:ANDROID_SDK_ROOT)) {
+        $env:ANDROID_HOME = $env:ANDROID_SDK_ROOT
+    } else {
+        $localProps = Join-Path $repo 'local.properties'
+        if (Test-Path $localProps) {
+            $sdkLine = Get-Content $localProps | Where-Object { $_ -match '^\s*sdk\.dir\s*=' } | Select-Object -First 1
+            if ($sdkLine) {
+                $sdkPath = ($sdkLine -split '=', 2)[1].Trim() -replace '\\\\', '\' -replace '\\:', ':'
+                if (Test-Path $sdkPath) { $env:ANDROID_HOME = $sdkPath }
+            }
+        }
+    }
+    if (-not $env:ANDROID_HOME) {
+        $defaultSdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+        if (Test-Path $defaultSdk) { $env:ANDROID_HOME = $defaultSdk }
+    }
+}
+
+$adb = $null
+if ($env:ANDROID_HOME) {
+    $candidate = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
+    if (Test-Path $candidate) { $adb = $candidate }
+}
+if (-not $adb) {
+    $cmd = Get-Command adb -ErrorAction SilentlyContinue
+    if ($cmd) { $adb = $cmd.Source }
+}
+if (-not $adb) {
+    throw 'adb.exe nao encontrado. Configure ANDROID_HOME, sdk.dir em local.properties ou adicione platform-tools ao PATH.'
+}
 
 if (-not $SemBuild) {
     Write-Host '==> Compilando PC Cloud (release)...' -ForegroundColor Cyan

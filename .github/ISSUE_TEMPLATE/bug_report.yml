@@ -1,174 +1,105 @@
-name: Bug report
-description: Follow the troubleshooting guide before reporting a bug
-title: "[Issue]: "
+name: Relatar um bug
+description: Informe um problema encontrado no PC Cloud
+title: "[Bug]: "
 labels: bug
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this bug form!
-
-        **READ ME FIRST!**
-        If you're here because something basic is not working (like gamepad input, video, or similar), it's probably something specific to your setup, so make sure you've gone through the Troubleshooting Guide first: https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting
+        Obrigado por relatar um problema no **PC Cloud**! Preencha os campos abaixo com o máximo de detalhes possível.
 
   - type: textarea
     id: describe-bug
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      label: Descrição do bug
+      description: Explique de forma clara o que aconteceu e o que você esperava que acontecesse.
     validations:
       required: true
+
   - type: textarea
     id: steps-reproduce
     attributes:
-      label: Steps to reproduce
-      description: Any special steps that are required for the bug to appear.
+      label: Passos para reproduzir
+      description: Liste passo a passo como reproduzir o problema.
+      placeholder: |
+        1. Abrir o PC Cloud
+        2. Ir em...
+        3. Iniciar o jogo...
     validations:
       required: true
+
+  - type: dropdown
+    id: device-type
+    attributes:
+      label: Tipo de aparelho
+      options:
+        - "Celular Android"
+        - "Tablet Android"
+        - "Android TV / Google TV"
+        - "TV Stick / TV Box"
+    validations:
+      required: true
+
+  - type: input
+    id: device-model
+    attributes:
+      label: Modelo do aparelho e versão do Android
+      placeholder: "Ex.: Xiaomi Mi Stick 4K / Android TV 11 ou Galaxy S23 / Android 14"
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Versão do PC Cloud
+      placeholder: "Ex.: 1.0 (ABI arm64-v8a / armeabi-v7a)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: host-server
+    attributes:
+      label: Servidor no PC (Host)
+      options:
+        - "Apollo"
+        - "Sunshine"
+        - "Outro"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: network-type
+    attributes:
+      label: Conexão de rede
+      options:
+        - "Wi-Fi 5 GHz / 6 GHz"
+        - "Wi-Fi 2.4 GHz"
+        - "Cabo Ethernet"
+        - "Internet / VPN externa"
+    validations:
+      required: true
+
   - type: textarea
-    id: affected-games
+    id: settings-used
     attributes:
-      label: Affected games
-      description: List the games you've tried that exhibit the issue. To see if the issue is game-specific, try streaming Steam Big Picture with Moonlight and see if the issue persists there.
+      label: Configurações utilizadas no PC Cloud
+      description: Resolução, FPS, bitrate, modo de latência ou se usou o Teste real de streaming.
     validations:
       required: false
-  - type: dropdown
-    id: other-clients
-    attributes:
-      label: Other Moonlight clients
-      description: Does the issue occur when using Moonlight on PC or iOS?
-      options:
-        - "PC"
-        - "iOS"
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-adjusted
-    attributes:
-      label: Moonlight adjusted settings
-      description: Have any settings been adjusted from defaults?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: false
-  - type: textarea
-    id: settings-adjusted-settings
-    attributes:
-      label: Moonlight adjusted settings (please complete the following information)
-      description: If the settings have been adjusted, which settings have been changed?
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-default
-    attributes:
-      label: Moonlight default settings
-      description: Does the problem still occur after reverting settings back to default?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-connected
-    attributes:
-      label: Gamepad-related connection issue
-      description: Do you have any gamepads connected to your host PC directly?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-on-screen
-    attributes:
-      label: Gamepad-related input issue
-      description: If gamepad input is not working, does it work if you use Moonlight's on-screen controls?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-test
-    attributes:
-      label: Gamepad-related streaming issue
-      description: |
-        Does the problem still remain if you stream the desktop and use https://html5gamepad.com to test your gamepad?
-        Instructions for streaming the desktop can be found here: https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: input
-    id: android
-    attributes:
-      label: Android version
-      description: What is the Android version?
-      placeholder: e.g. Android 10
-    validations:
-      required: true
-  - type: input
-    id: device
-    attributes:
-      label: Device model
-      description: What is the device model?
-      placeholder: e.g. Samsung Galaxy S21
-    validations:
-      required: true
-  - type: input
-    id: server-os
-    attributes:
-      label: Server PC OS version
-      description: What is the PC OS version?
-      placeholder: e.g. Windows 10 1809
-    validations:
-      required: true
-  - type: input
-    id: server-geforce
-    attributes:
-      label: Server PC GeForce Experience version
-      description: What is the GeForce Experience version?
-      placeholder: e.g. 3.16.0.140
-    validations:
-      required: false
-  - type: input
-    id: server-driver
-    attributes:
-      label: Server PC Nvidia GPU driver version
-      description: What is the Nvidia GPU driver version?
-      placeholder: e.g. 417.35
-    validations:
-      required: false
-  - type: input
-    id: server-antivirus
-    attributes:
-      label: Server PC antivirus and firewall software
-      description: Which antivirus and firewall software are installed on the Server PC?
-      placeholder: e.g. Windows Defender and Windows Firewall
-    validations:
-      required: false
+
   - type: textarea
     id: screenshots
     attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain your problem. If the issue is related to video glitching or poor quality, please include screenshots.
+      label: Capturas de tela ou vídeos
+      description: Se ajudar a mostrar o problema, anexe prints ou fotos da tela.
     validations:
       required: false
+
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: |
-        Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      label: Logs relevantes (se houver)
+      description: Cole aqui a saída de log (logcat) relacionada ao erro, se disponível.
       render: Shell
-    validations:
-      required: false
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional context
-      description: Anything else you think may be relevant to the issue or special about your specific setup.
     validations:
       required: false

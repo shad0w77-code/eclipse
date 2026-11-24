@@ -1,84 +1,100 @@
-# Artemis Android
+# PC Cloud
 
-Previously named Moonlight Noir
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0-22D3EE?style=flat-square)
+![Plataforma](https://img.shields.io/badge/plataforma-Android%205.0%2B%20%7C%20Android%20TV-0F172A?style=flat-square)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-97C459?style=flat-square)
 
-An open source client for [Apollo](https://github.com/ClassicOldSong/Apollo)/[Sunshine](https://github.com/LizardByte/Sunshine).
+Cliente Android e Android TV para streaming de jogos do PC Windows via [Apollo](https://github.com/ClassicOldSong/Apollo) ou [Sunshine](https://github.com/LizardByte/Sunshine).
 
-Artemis Android will allow you to stream your collection of games from your Windows PC to your Android device,
-whether in your own home or over the internet.
+O **PC Cloud** é um fork customizado do [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android) focado em simplicidade, visual de console e uso direto na TV ou no celular.
 
-Artemis is currently the best fork of Moonlight with loads of optimizations for office usage.
+- **Versão atual:** `1.0` (`versionCode 58`, tag `pccloud-v1.0`) — veja as novidades em [CHANGELOG.md](CHANGELOG.md)
+- **Identificador do pacote (`applicationId`):** `com.limelight.pccloud` (release) / `com.limelight.pccloud.debug` (debug) — coexiste com o Artemis e o Moonlight oficiais sem conflito
+- **Visual e idiomas:** tema escuro com destaque em ciano, empacotado com suporte a Português (pt-BR) e Inglês
 
-A more seamless experience with virtual display will be Artemis paired with [Apollo](https://github.com/ClassicOldSong/Apollo).
+## Principais recursos
 
-# Features
+- **Tela inicial estilo console (TV e celular):** abre diretamente quando há apenas um PC pareado, roda em modo tela cheia imersivo em paisagem, exibe a biblioteca de jogos, status da rede, cartões rápidos (*Qualidade*, *Overlay*, *Latência*, *Testar rede*) e barra de dicas de botões do controle (também tocáveis no celular).
+- **Configurações simplificadas:** tela única com perfis de qualidade, chips de resolução (incluindo 1440p), FPS, bitrate, modo de latência simplificado, áudio e controle. Opções extras ficam recolhidas em *Avançado* e opções não utilizadas (como HDR) ficam ocultas.
+- **Teste real de streaming (velocímetro):** verifica tela e decodificadores de hardware (HEVC / H.264 / AV1) e dispara tráfego UDP real a partir do *PC Cloud Helper* no Windows para medir latência e banda, recomendando e aplicando resolução, FPS e bitrate ideais.
+- **Overlay de desempenho em 3 níveis:** *Mínimo*, *Compacto* e *Detalhado* (com gráfico de 30 s de *frame pacing*, engasgos/min, rede e status do dispositivo), além de atalho no menu rápido para alternar o OSD do RivaTuner (RTSS) no PC.
+- **Consultor de bitrate e estabilidade:** analisa cada sessão (a partir de 2 minutos) e sugere ajustes conservadores de bitrate na próxima abertura caso haja perda de pacotes, engasgos ou folga de banda, além de contar com recuperação automática do decodificador.
+- **Mini-apps por jogo:** permite marcar jogos no app (*Criar app na gaveta*) e gerar APKs leves individuais com capa e banner para aparecerem como apps próprios na gaveta do celular ou na biblioteca da Android TV.
 
-If you switch back to the main stream version, you'll be missing the following awesome features which are very unlikely to be added there:
+## Instalação (APK)
 
-1. Custom virtual buttons with import and export support.
-2. [Custom resolutions](https://github.com/moonlight-stream/moonlight-android/pull/1349).
-3. Custom bitrates.
-4. [Multiple mouse mode switching](https://github.com/moonlight-stream/moonlight-android/pull/1304) (normal mouse, [multi-touch](https://github.com/moonlight-stream/moonlight-android/pull/1364), touchpad, disabled, local cursor mode).
-5. Optimized virtual gamepad skins and free joystick.
-6. External monitor mode.
-7. Joycon D-pad support.
-8. Simplified performance information display.
-9. [Game back menu](https://github.com/moonlight-stream/moonlight-android/pull/1171).
-10. Custom shortcut commands.
-11. Easy soft keyboard switching.
-12. Portrait mode.
-13. Display on top mode, useful for foldable phones.
-14. [Virtual touchpad space and sensitivity adjustment](https://github.com/moonlight-stream/moonlight-android/issues/1348#issuecomment-2236344729) for playing right-click view games, such as Warcraft.
-15. Force use device's own vibration motor (in case your gamepad's vibration is not effective).
-16. Gamepad debugging page to view gamepad vibration and gyroscope information, as well as Android kernel version information.
-17. Trackpad tap/scrolling support
-18. Natural track pad mode with touch screen
-19. Non-QWERTY keyboard layout support
-20. Quick Meta key with physical BACK button
-21. Frame rate lock fix for some devices
-22. Video scale mode: Fit/Fill/Stretch
-23. View pan/zoom support
-24. Rotate screen in-game
-25. Add option to quit app directly
-26. Samsung DeX scrolling support
-27. Proper click/scroll/right-click for trackpad on generic Android tablet when using local cursor
-28. Virtual Display integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-29. Server Command integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-30. Clipboard sync (requires Apollo)
-31. SBS 3D for external Displays (Using AI MiDaS v2 Lite)
+Baixe o APK correspondente à arquitetura do seu aparelho na aba **Releases** do GitHub:
 
-# Disclaimer
+| Arquitetura | Indicação |
+| :--- | :--- |
+| `arm64-v8a` | Maioria dos celulares Android modernos e Android TVs 64-bit |
+| `armeabi-v7a` | TV sticks e aparelhos Android 32-bit |
+| `x86_64` / `x86` | Emuladores e dispositivos x86 |
 
-This is the `go away` version of Moonlight Android.
+No Android / Android TV, habilite a instalação de apps de fontes desconhecidas para instalar o APK.
 
-I got kicked from Moonlight and Sunshine's Discord server literally for helping people out.
+## Ferramentas auxiliares (`tools/`)
 
-This is what I got for finding a bug, opened an issue, getting no response, troubleshoot myself, fixed the issue myself, shared it by PR to the main repo hoping my efforts can help someone else during the maintainance gap.
+### 1. Instalar na TV / TV Stick pela rede
 
-Yes, I'm going away. Fixes and improvements on this fork are not necessarily be merged to the main repo either. I have also started [a fork of Sunshine called Apollo](https://github.com/ClassicOldSong/Apollo) and will add useful features that will never get merged by the main repo shortly. [Apollo](https://github.com/ClassicOldSong/Apollo) and [Moonlight Noir](https://github.com/ClassicOldSong/moonlight-android) will no longer be compatible with OG Sunshine and OG Moonlight eventually, but they'll work even better with much more carefully designed features.
+Ative *Opções do desenvolvedor > Depuração ADB* (e *Depuração pela rede*, se disponível) na TV e execute no PowerShell:
 
-The main repo had stayed silent for 5 months, with nobody actually responding to issues, and people are getting totally no help besides the limited FAQ in their Discord server. I tried to answer issues and questions, solve problems within my ablilty but I got kicked out just for helping others.
+```powershell
+.\tools\install-tv.ps1 -Ip 192.168.1.100
+.\tools\install-tv.ps1 -Ip 192.168.1.100 -SemBuild   # instala apenas o último APK compilado
+```
 
-**PRs for feature improvements are welcomed here unlike the main repo, your ideas are more likely to be appreciated and your efforts are actually being respected. We welcome people who can and willing to share their efforts, helping yourselves and other people in need.**
+### 2. PC Cloud Helper no Windows (para o teste real de streaming)
 
-**Update**: They have contacted me and apologized for this incident, but the fact it **happened** still motivated me to start my own fork.
+Instala uma tarefa agendada que inicia o `tools/host/pccloud-helper.ps1` ao fazer login no Windows (escutando na porta UDP `48100`) e libera essa porta no Firewall do Windows (pede elevação para administrador uma vez):
 
-## Downloads
-* [Download APK directly](https://github.com/ClassicOldSong/moonlight-android/releases)
-* [Use Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.limelight.noir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FClassicOldSong%2Fmoonlight-android%22%2C%22author%22%3A%22ClassicOldSong%22%2C%22name%22%3A%22Artemis%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22nonRoot%5C%22%2C%5C%22matchGroutToUse%5C%22%3A%5C%22%241%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22v(.%2B)%5C%22%7D%22%7D) (recommended)
+```powershell
+.\tools\host\install-helper.ps1
+.\tools\host\install-helper.ps1 -Remover   # remove a tarefa agendada e a regra de firewall
+```
 
-## Building
-* Install Android Studio and the Android NDK
-* Run ‘git submodule update --init --recursive’ from within moonlight-android/
-* In moonlight-android/, create a file called ‘local.properties’. Add an ‘ndk.dir=’ property to the local.properties file and set it equal to your NDK directory.
-* Build the APK using Android Studio or gradle
+### 3. Gerar e instalar mini-apps por jogo
 
-## Authors
+Após marcar os jogos desejados dentro do PC Cloud com *Criar app na gaveta*, gere e instale os APKs stub via ADB:
 
-* [Cameron Gutman](https://github.com/cgutman)  
-* [Diego Waxemberg](https://github.com/dwaxemberg)  
-* [Aaron Neyer](https://github.com/Aaronneyer)  
-* [Andrew Hennessy](https://github.com/yetanothername)
+```powershell
+.\tools\make-game-apps.ps1                              # celular conectado via USB
+.\tools\make-game-apps.ps1 -Serial 192.168.1.100:5555   # Android TV / TV stick via ADB
+.\tools\make-game-apps.ps1 -ManterMarcados              # mantém as marcações no aparelho após instalar
+```
 
-Moonlight is the work of students at [Case Western](http://case.edu) and was
-started as a project at [MHacks](http://mhacks.org).
+### 4. Alternar OSD do RivaTuner (RTSS)
+
+O script `tools/host/rtss-toggle.ps1` foi feito para ser configurado como um comando elevado do servidor no Apollo (usa `C:\Program Files (x86)\RivaTuner Statistics Server\RTSS.exe` por padrão), abrindo ou fechando o RTSS pelo menu rápido do PC Cloud.
+
+## Compilação (Build)
+
+### Pré-requisitos
+
+- **JDK 17**
+- **Android SDK** (`compileSdk 36`, `targetSdk 34`, `minSdk 21`)
+- **Android NDK** `27.0.12077973`
+
+### Passos
+
+1. Inicialize os submódulos:
+   ```powershell
+   git submodule update --init --recursive
+   ```
+2. Crie/ajuste o arquivo `local.properties` na raiz do repositório apontando para o Android SDK:
+   ```properties
+   sdk.dir=C:\\Users\\SeuUsuario\\AppData\\Local\\Android\\Sdk
+   ```
+3. **Atenção no Windows (caminhos com espaço):** o `ndk-build` não aceita espaços no caminho do projeto. Se o repositório estiver em uma pasta cujo caminho contenha espaços, compile através de uma junção (directory junction) sem espaços no mesmo drive (o script `tools/install-tv.ps1` cria essa junção automaticamente).
+4. **Assinatura de release (opcional):** coloque o keystore `.jks` e o arquivo `keystore.properties` (com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`) dentro da pasta `key/` (ambos ignorados pelo Git).
+5. Compile os APKs de release:
+   ```powershell
+   .\gradlew.bat assembleNonRoot_gameRelease
+   ```
+
+Os APKs gerados por ABI (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) ficam em `app/build/outputs/apk/nonRoot_game/release/`.
+
+## Créditos e Licença
+
+- Baseado no [Artemis](https://github.com/ClassicOldSong/moonlight-android) (ClassicOldSong) e no [Moonlight Android](https://github.com/moonlight-stream/moonlight-android) (Cameron Gutman, Diego Waxemberg, Aaron Neyer e Andrew Hennessy).
+- Distribuído sob a licença descrita em [LICENSE.txt](LICENSE.txt) (GPLv3).
