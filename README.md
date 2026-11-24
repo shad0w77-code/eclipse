@@ -18,6 +18,35 @@ O **Eclipse** é um fork customizado do [Artemis](https://github.com/ClassicOldS
 - **Identificador do pacote (`applicationId`):** `com.limelight.eclipse` (release) / `com.limelight.eclipse.debug` (debug) — coexiste com o Artemis e o Moonlight oficiais sem conflito
 - **Visual e idiomas:** tema escuro com destaque em ciano, empacotado com suporte a Português (pt-BR) e Inglês
 
+## Capturas de tela
+
+### Tela inicial estilo console
+
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" alt="Tela inicial do Eclipse" width="760" />
+</p>
+
+### Teste real de streaming e configurações
+
+| Teste real de streaming (velocímetro) | Configurações simplificadas |
+| :---: | :---: |
+| <img src="docs/screenshots/02-streaming-test.jpg" alt="Teste real de streaming" /> | <img src="docs/screenshots/03-settings.jpg" alt="Configurações do Eclipse" /> |
+
+<details>
+<summary>Ver mais opções de configuração (controle, áudio e integração)</summary>
+
+<p align="center">
+  <img src="docs/screenshots/04-settings-more.jpg" alt="Mais opções de configuração" width="680" />
+</p>
+
+</details>
+
+### Overlay de desempenho em 3 níveis
+
+| Mínimo | Compacto | Detalhado (gráfico 30 s) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/05-overlay-minimal.jpg" alt="Overlay mínimo" /> | <img src="docs/screenshots/06-overlay-compact.jpg" alt="Overlay compacto" /> | <img src="docs/screenshots/07-overlay-detailed.jpg" alt="Overlay detalhado" /> |
+
 ## Principais recursos
 
 - **Tela inicial estilo console (TV e celular):** abre diretamente quando há apenas um PC pareado, roda em modo tela cheia imersivo em paisagem, exibe a biblioteca de jogos, status da rede, cartões rápidos (*Qualidade*, *Overlay*, *Latência*, *Testar rede*) e barra de dicas de botões do controle (também tocáveis no celular).
