@@ -1,12 +1,12 @@
 name: Relatar um bug
-description: Informe um problema encontrado no PC Cloud
+description: Informe um problema encontrado no Eclipse
 title: "[Bug]: "
 labels: bug
 body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por relatar um problema no **PC Cloud**! Preencha os campos abaixo com o máximo de detalhes possível.
+        Obrigado por relatar um problema no **Eclipse**! Preencha os campos abaixo com o máximo de detalhes possível.
 
   - type: textarea
     id: describe-bug
@@ -22,7 +22,7 @@ body:
       label: Passos para reproduzir
       description: Liste passo a passo como reproduzir o problema.
       placeholder: |
-        1. Abrir o PC Cloud
+        1. Abrir o Eclipse
         2. Ir em...
         3. Iniciar o jogo...
     validations:
@@ -51,7 +51,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: Versão do PC Cloud
+      label: Versão do Eclipse
       placeholder: "Ex.: 1.0 (ABI arm64-v8a / armeabi-v7a)"
     validations:
       required: true
@@ -82,7 +82,7 @@ body:
   - type: textarea
     id: settings-used
     attributes:
-      label: Configurações utilizadas no PC Cloud
+      label: Configurações utilizadas no Eclipse
       description: Resolução, FPS, bitrate, modo de latência ou se usou o Teste real de streaming.
     validations:
       required: false

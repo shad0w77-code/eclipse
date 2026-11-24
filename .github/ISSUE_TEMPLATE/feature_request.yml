@@ -1,12 +1,12 @@
 name: Sugerir melhoria
-description: Envie uma ideia ou novo recurso para o PC Cloud
+description: Envie uma ideia ou novo recurso para o Eclipse
 title: "[Sugestão]: "
 labels: enhancement
 body:
   - type: markdown
     attributes:
       value: |
-        Tem alguma ideia para deixar o **PC Cloud** ainda melhor? Conte os detalhes abaixo.
+        Tem alguma ideia para deixar o **Eclipse** ainda melhor? Conte os detalhes abaixo.
 
   - type: textarea
     id: problem

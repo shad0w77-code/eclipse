@@ -124,7 +124,7 @@ public class PcCloudDeviceTest {
         result.fps = pick[2];
         result.bitrateKbps = bitrate;
         r.append(String.format(Locale.US, "\nRecomendado: %s a %d fps, %d Mbps", res, pick[2], bitrate / 1000));
-        r.append("\n\nO bitrate é uma estimativa pela qualidade da rede; depois de jogar, o PC Cloud pode sugerir um ajuste fino.");
+        r.append("\n\nO bitrate é uma estimativa pela qualidade da rede; depois de jogar, o Eclipse pode sugerir um ajuste fino.");
         result.report = r.toString();
         return result;
     }

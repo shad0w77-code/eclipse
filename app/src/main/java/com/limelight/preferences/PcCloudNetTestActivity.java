@@ -76,7 +76,7 @@ public class PcCloudNetTestActivity extends Activity {
         String host = findHost();
         if (host == null) {
             phase.setText("Nenhum PC encontrado");
-            showMessage("Adicione o seu PC no PC Cloud primeiro.");
+            showMessage("Adicione o seu PC no Eclipse primeiro.");
             return;
         }
 
@@ -84,7 +84,7 @@ public class PcCloudNetTestActivity extends Activity {
         if (wm != null) {
             int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                     ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
-            wifiLock = wm.createWifiLock(mode, "PC Cloud streaming test");
+            wifiLock = wm.createWifiLock(mode, "Eclipse streaming test");
             wifiLock.acquire();
         }
 
@@ -170,7 +170,7 @@ public class PcCloudNetTestActivity extends Activity {
             latencyStage.set(FAILED, "Sem resposta do PC");
             speedStage.set(FAILED, "Não foi possível medir");
             recKbps = device.bitrateKbps;
-            verdict.setText("Confira se o PC está ligado, na mesma rede e com o PC Cloud Helper instalado. Pelo aparelho, o ideal é:");
+            verdict.setText("Confira se o PC está ligado, na mesma rede e com o Eclipse Helper instalado. Pelo aparelho, o ideal é:");
         } else {
             // The stream adds error correction and bursts, so keep ~20% headroom over what passed
             int netKbps = net.bestPassedKbps > 0 ? Math.round(net.bestPassedKbps * 0.8f) : 10_000;

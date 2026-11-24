@@ -147,7 +147,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
             i.putExtra(StreamSettings.EXTRA_ADVANCED_ONLY, true);
             startActivity(i);
         }, true));
-        more.addView(navRow("Sobre o PC Cloud", "", v -> showAbout(), false));
+        more.addView(navRow("Sobre o Eclipse", "", v -> showAbout(), false));
         LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more.getLayoutParams();
         mp.topMargin = dp(16);
         content.addView(more);
@@ -358,7 +358,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         } catch (Exception ignored) {
         }
         new AlertDialog.Builder(this)
-                .setTitle("PC Cloud " + version)
+                .setTitle("Eclipse " + version)
                 .setMessage(R.string.pccloud_about_summary)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();

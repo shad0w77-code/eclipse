@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Liga/desliga o RivaTuner Statistics Server (overlay do PC) para o PC Cloud.
+  Liga/desliga o RivaTuner Statistics Server (overlay do PC) para o Eclipse.
 
 .DESCRIPTION
   Feito para ser um "comando do servidor" do Apollo, marcado como elevado (o RTSS exige

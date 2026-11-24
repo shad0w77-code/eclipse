@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eclipse monochrome icon for Android 13+ themed launchers -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,31.5 A22.5,22.5 0 1,0 54,76.5 A22.5,22.5 0 1,0 54,31.5 Z M51.2,38.4 A18.0,18.0 0 1,0 51.2,74.4 A18.0,18.0 0 1,0 51.2,38.4 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M69.5,31.5 Q70.6,37.4 76.5,38.5 Q70.6,39.6 69.5,45.5 Q68.4,39.6 62.5,38.5 Q68.4,37.4 69.5,31.5 Z" />
+</vector>

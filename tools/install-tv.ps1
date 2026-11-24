@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Compila o PC Cloud (release) e instala numa TV/TV stick pela rede via ADB.
+  Compila o Eclipse (release) e instala numa TV/TV stick pela rede via ADB.
 
 .EXAMPLE
   .\tools\install-tv.ps1 -Ip 192.168.1.100
@@ -79,7 +79,7 @@ if (-not $adb) {
 }
 
 if (-not $SemBuild) {
-    Write-Host '==> Compilando PC Cloud (release)...' -ForegroundColor Cyan
+    Write-Host '==> Compilando Eclipse (release)...' -ForegroundColor Cyan
     Push-Location $buildRoot
     try {
         [Environment]::CurrentDirectory = $buildRoot
@@ -113,4 +113,4 @@ Write-Host "==> Instalando $($apk.Name)..." -ForegroundColor Cyan
 & $adb -s $target install -r $apk.FullName
 if ($LASTEXITCODE -ne 0) { throw 'Falha na instalacao.' }
 
-Write-Host '==> Pronto! Abra o PC Cloud na TV.' -ForegroundColor Green
+Write-Host '==> Pronto! Abra o Eclipse na TV.' -ForegroundColor Green

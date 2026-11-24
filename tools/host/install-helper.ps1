@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Instala o PC Cloud Helper: inicia junto com o Windows (no seu login, escondido) e libera a
+  Instala o Eclipse Helper: inicia junto com o Windows (no seu login, escondido) e libera a
   porta UDP no firewall. Pede administrador uma vez (por causa do firewall).
 
 .EXAMPLE
@@ -18,19 +18,21 @@ if (-not $isAdmin) {
     return
 }
 
-$taskName = 'PC Cloud Helper'
-$ruleName = 'PC Cloud Helper (UDP)'
-$helper = Join-Path $PSScriptRoot 'pccloud-helper.ps1'
+$taskName = 'Eclipse Helper'
+$ruleName = 'Eclipse Helper (UDP)'
+$helper = Join-Path $PSScriptRoot 'eclipse-helper.ps1'
 
-# Stop a running copy before (re)installing or removing
+# Stop a running copy (including legacy PC Cloud Helper) before (re)installing or removing
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
-    Where-Object { $_.CommandLine -like '*pccloud-helper.ps1*' } |
+    Where-Object { $_.CommandLine -like '*eclipse-helper.ps1*' -or $_.CommandLine -like '*pccloud-helper.ps1*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+Unregister-ScheduledTask -TaskName 'PC Cloud Helper' -Confirm:$false -ErrorAction SilentlyContinue
 Remove-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+Remove-NetFirewallRule -DisplayName 'PC Cloud Helper (UDP)' -ErrorAction SilentlyContinue
 
 if ($Remover) {
-    Write-Host 'PC Cloud Helper removido.' -ForegroundColor Green
+    Write-Host 'Eclipse Helper removido.' -ForegroundColor Green
     return
 }
 
@@ -50,4 +52,4 @@ Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Se
     -Principal $principal | Out-Null
 Start-ScheduledTask -TaskName $taskName
 
-Write-Host "PC Cloud Helper instalado e rodando (UDP $Port)." -ForegroundColor Green
+Write-Host "Eclipse Helper instalado e rodando (UDP $Port)." -ForegroundColor Green

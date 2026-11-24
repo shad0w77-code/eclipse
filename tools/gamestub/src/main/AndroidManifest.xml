@@ -5,9 +5,9 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <!-- Needed on Android 11+ to see (and launch) PC Cloud -->
+    <!-- Needed on Android 11+ to see (and launch) Eclipse -->
     <queries>
-        <package android:name="com.limelight.pccloud" />
+        <package android:name="com.limelight.eclipse" />
     </queries>
 
     <application

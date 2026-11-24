@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PC Cloud: icon for launchers older than Android 8 (no adaptive icons) -->
+<!-- Eclipse: icon for launchers older than Android 8 (no adaptive icons) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
             <solid android:color="@color/pccloud_background" />
         </shape>
     </item>
-    <item android:drawable="@drawable/ic_pccloud_foreground" />
+    <item android:drawable="@drawable/ic_eclipse_foreground" />
 </layer-list>

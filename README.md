@@ -1,22 +1,28 @@
-# PC Cloud
+<p align="center">
+  <img src="docs/assets/eclipse-icon.png" alt="Eclipse" width="128" height="128" />
+</p>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0-22D3EE?style=flat-square)
-![Plataforma](https://img.shields.io/badge/plataforma-Android%205.0%2B%20%7C%20Android%20TV-0F172A?style=flat-square)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-97C459?style=flat-square)
+<h1 align="center">Eclipse</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.0-22D3EE?style=flat-square" alt="Versão 1.0" />
+  <img src="https://img.shields.io/badge/plataforma-Android%205.0%2B%20%7C%20Android%20TV-0F172A?style=flat-square" alt="Plataforma" />
+  <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-97C459?style=flat-square" alt="Licença GPL-3.0" />
+</p>
 
 Cliente Android e Android TV para streaming de jogos do PC Windows via [Apollo](https://github.com/ClassicOldSong/Apollo) ou [Sunshine](https://github.com/LizardByte/Sunshine).
 
-O **PC Cloud** é um fork customizado do [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android) focado em simplicidade, visual de console e uso direto na TV ou no celular.
+O **Eclipse** é um fork customizado do [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android) focado em simplicidade, visual de console e uso direto na TV ou no celular.
 
-- **Versão atual:** `1.0` (`versionCode 58`, tag `pccloud-v1.0`) — veja as novidades em [CHANGELOG.md](CHANGELOG.md)
-- **Identificador do pacote (`applicationId`):** `com.limelight.pccloud` (release) / `com.limelight.pccloud.debug` (debug) — coexiste com o Artemis e o Moonlight oficiais sem conflito
+- **Versão atual:** `1.0` (`versionCode 58`, tag `v1.0`) — veja as novidades em [CHANGELOG.md](CHANGELOG.md)
+- **Identificador do pacote (`applicationId`):** `com.limelight.eclipse` (release) / `com.limelight.eclipse.debug` (debug) — coexiste com o Artemis e o Moonlight oficiais sem conflito
 - **Visual e idiomas:** tema escuro com destaque em ciano, empacotado com suporte a Português (pt-BR) e Inglês
 
 ## Principais recursos
 
 - **Tela inicial estilo console (TV e celular):** abre diretamente quando há apenas um PC pareado, roda em modo tela cheia imersivo em paisagem, exibe a biblioteca de jogos, status da rede, cartões rápidos (*Qualidade*, *Overlay*, *Latência*, *Testar rede*) e barra de dicas de botões do controle (também tocáveis no celular).
 - **Configurações simplificadas:** tela única com perfis de qualidade, chips de resolução (incluindo 1440p), FPS, bitrate, modo de latência simplificado, áudio e controle. Opções extras ficam recolhidas em *Avançado* e opções não utilizadas (como HDR) ficam ocultas.
-- **Teste real de streaming (velocímetro):** verifica tela e decodificadores de hardware (HEVC / H.264 / AV1) e dispara tráfego UDP real a partir do *PC Cloud Helper* no Windows para medir latência e banda, recomendando e aplicando resolução, FPS e bitrate ideais.
+- **Teste real de streaming (velocímetro):** verifica tela e decodificadores de hardware (HEVC / H.264 / AV1) e dispara tráfego UDP real a partir do *Eclipse Helper* no Windows para medir latência e banda, recomendando e aplicando resolução, FPS e bitrate ideais.
 - **Overlay de desempenho em 3 níveis:** *Mínimo*, *Compacto* e *Detalhado* (com gráfico de 30 s de *frame pacing*, engasgos/min, rede e status do dispositivo), além de atalho no menu rápido para alternar o OSD do RivaTuner (RTSS) no PC.
 - **Consultor de bitrate e estabilidade:** analisa cada sessão (a partir de 2 minutos) e sugere ajustes conservadores de bitrate na próxima abertura caso haja perda de pacotes, engasgos ou folga de banda, além de contar com recuperação automática do decodificador.
 - **Mini-apps por jogo:** permite marcar jogos no app (*Criar app na gaveta*) e gerar APKs leves individuais com capa e banner para aparecerem como apps próprios na gaveta do celular ou na biblioteca da Android TV.
@@ -44,9 +50,9 @@ Ative *Opções do desenvolvedor > Depuração ADB* (e *Depuração pela rede*, 
 .\tools\install-tv.ps1 -Ip 192.168.1.100 -SemBuild   # instala apenas o último APK compilado
 ```
 
-### 2. PC Cloud Helper no Windows (para o teste real de streaming)
+### 2. Eclipse Helper no Windows (para o teste real de streaming)
 
-Instala uma tarefa agendada que inicia o `tools/host/pccloud-helper.ps1` ao fazer login no Windows (escutando na porta UDP `48100`) e libera essa porta no Firewall do Windows (pede elevação para administrador uma vez):
+Instala uma tarefa agendada que inicia o `tools/host/eclipse-helper.ps1` ao fazer login no Windows (escutando na porta UDP `48100`) e libera essa porta no Firewall do Windows (pede elevação para administrador uma vez):
 
 ```powershell
 .\tools\host\install-helper.ps1
@@ -55,7 +61,7 @@ Instala uma tarefa agendada que inicia o `tools/host/pccloud-helper.ps1` ao faze
 
 ### 3. Gerar e instalar mini-apps por jogo
 
-Após marcar os jogos desejados dentro do PC Cloud com *Criar app na gaveta*, gere e instale os APKs stub via ADB:
+Após marcar os jogos desejados dentro do Eclipse com *Criar app na gaveta*, gere e instale os APKs stub via ADB:
 
 ```powershell
 .\tools\make-game-apps.ps1                              # celular conectado via USB
@@ -65,7 +71,7 @@ Após marcar os jogos desejados dentro do PC Cloud com *Criar app na gaveta*, ge
 
 ### 4. Alternar OSD do RivaTuner (RTSS)
 
-O script `tools/host/rtss-toggle.ps1` foi feito para ser configurado como um comando elevado do servidor no Apollo (usa `C:\Program Files (x86)\RivaTuner Statistics Server\RTSS.exe` por padrão), abrindo ou fechando o RTSS pelo menu rápido do PC Cloud.
+O script `tools/host/rtss-toggle.ps1` foi feito para ser configurado como um comando elevado do servidor no Apollo (usa `C:\Program Files (x86)\RivaTuner Statistics Server\RTSS.exe` por padrão), abrindo ou fechando o RTSS pelo menu rápido do Eclipse.
 
 ## Compilação (Build)
 

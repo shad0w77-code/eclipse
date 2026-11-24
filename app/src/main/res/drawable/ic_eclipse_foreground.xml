@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eclipse logo: glowing cyan solar corona eclipsed by a dark lunar disc with a diamond-ring flare,
+     centered inside the 108dp adaptive-icon canvas (66dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer soft cyan corona -->
+    <path
+        android:fillColor="#1F22D3EE"
+        android:pathData="M54,23 A31,31 0 1,0 54,85 A31,31 0 1,0 54,23 Z" />
+    <path
+        android:fillColor="#4022D3EE"
+        android:pathData="M54,27.5 A26.5,26.5 0 1,0 54,80.5 A26.5,26.5 0 1,0 54,27.5 Z" />
+
+    <!-- Solar cyan disc -->
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M54,31.5 A22.5,22.5 0 1,0 54,76.5 A22.5,22.5 0 1,0 54,31.5 Z" />
+    <path
+        android:fillColor="#67E8F9"
+        android:pathData="M55.2,32.0 A20.8,20.8 0 1,0 55.2,73.6 A20.8,20.8 0 1,0 55.2,32.0 Z" />
+
+    <!-- Dark lunar disc (offset down-left to leave a crisp crescent top-right) -->
+    <path
+        android:fillColor="@color/pccloud_background"
+        android:pathData="M51.2,38.4 A18.0,18.0 0 1,0 51.2,74.4 A18.0,18.0 0 1,0 51.2,38.4 Z" />
+
+    <!-- Diamond-ring flare at top-right limb (69.5, 38.5) -->
+    <path
+        android:fillColor="#66E0F9FF"
+        android:pathData="M69.5,33.0 A5.5,5.5 0 1,0 69.5,44.0 A5.5,5.5 0 1,0 69.5,33.0 Z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M69.5,31.5 Q70.6,37.4 76.5,38.5 Q70.6,39.6 69.5,45.5 Q68.4,39.6 62.5,38.5 Q68.4,37.4 69.5,31.5 Z" />
+</vector>

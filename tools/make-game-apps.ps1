@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Gera e instala os "mini-apps" do PC Cloud: um app na gaveta para cada jogo marcado com
-  "Criar app na gaveta" dentro do PC Cloud.
+  Gera e instala os "mini-apps" do Eclipse: um app na gaveta para cada jogo marcado com
+  "Criar app na gaveta" dentro do Eclipse.
 
 .EXAMPLE
   .\tools\make-game-apps.ps1                            # celular ligado por USB
@@ -9,11 +9,11 @@
   .\tools\make-game-apps.ps1 -ManterMarcados            # nao apaga as marcacoes no celular depois
 
 .NOTES
-  Cada mini-app abre o jogo pelo PC Cloud. Para remover, desinstale-o como qualquer app.
+  Cada mini-app abre o jogo pelo Eclipse. Para remover, desinstale-o como qualquer app.
 #>
 param(
     [string]$Serial,
-    [string]$PcCloudPackage = 'com.limelight.pccloud',
+    [Alias('PcCloudPackage')][string]$AppPackage = 'com.limelight.eclipse',
     [switch]$ManterMarcados
 )
 
@@ -97,7 +97,7 @@ function New-StubIcon([string]$coverPath, [string]$name, [string]$outPng) {
         $g.DrawImage($img, $dst, $src, [Drawing.GraphicsUnit]::Pixel)
         $img.Dispose()
     } else {
-        # No box art: big initial in PC Cloud cyan
+        # No box art: big initial in Eclipse cyan
         $letter = if ($name) { $name.Substring(0, 1).ToUpper() } else { '?' }
         $font = New-Object Drawing.Font('Segoe UI Semibold', 150, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
         $brush = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#22D3EE'))
@@ -137,7 +137,7 @@ function New-StubBanner([string]$coverPath, [string]$name, [string]$outPng) {
     $cyan = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#22D3EE'))
     $tw = $w - $textLeft - 28
     $g.DrawString($name, $titleFont, $white, (New-Object Drawing.RectangleF $textLeft, 40, $tw, 220), $fmt)
-    $g.DrawString('PC Cloud', $tagFont, $cyan, (New-Object Drawing.RectangleF $textLeft, 270, $tw, 50), $fmt)
+    $g.DrawString('Eclipse', $tagFont, $cyan, (New-Object Drawing.RectangleF $textLeft, 270, $tw, 50), $fmt)
     $g.Dispose()
     $bmp.Save($outPng, [Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
@@ -156,15 +156,15 @@ $gradlew = Join-Path $buildRoot 'gradlew.bat'
 $stubBuildRoot = Join-Path $buildRoot 'tools\gamestub'
 
 # 1) Fetch the games marked on the phone
-$remote = "/sdcard/Android/data/$PcCloudPackage/files/gamestubs"
-$work = Join-Path $env:TEMP 'pccloud_gamestubs'
+$remote = "/sdcard/Android/data/$AppPackage/files/gamestubs"
+$work = Join-Path $env:TEMP 'eclipse_gamestubs'
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Force $work | Out-Null
 Write-Host '==> Buscando jogos marcados no aparelho...' -ForegroundColor Cyan
 Invoke-Adb pull $remote $work | Out-Null
 $games = Get-ChildItem (Join-Path $work 'gamestubs') -Directory -ErrorAction SilentlyContinue
 if (-not $games) {
-    Write-Host 'Nenhum jogo marcado. No PC Cloud, segure um jogo e escolha "Criar app na gaveta".' -ForegroundColor Yellow
+    Write-Host 'Nenhum jogo marcado. No Eclipse, segure um jogo e escolha "Criar app na gaveta".' -ForegroundColor Yellow
     return
 }
 
@@ -172,13 +172,13 @@ New-Item -ItemType Directory -Force $outDir | Out-Null
 $ok = 0
 foreach ($dir in $games) {
     $info = Get-Content (Join-Path $dir.FullName 'game.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    $pkg = "com.pccloud.game.$($info.id)"
+    $pkg = "com.eclipse.game.$($info.id)"
     Write-Host "==> $($info.appName)  ($pkg)" -ForegroundColor Cyan
 
     # 2) Generate the per-game resources
     if (Test-Path $genRes) { Remove-Item $genRes -Recurse -Force }
     New-Item -ItemType Directory -Force "$genRes\values", "$genRes\drawable-nodpi", "$genRes\drawable-xhdpi", "$genRes\mipmap-anydpi-v26" | Out-Null
-    # PC Cloud never streams HDR
+    # Eclipse never streams HDR
     $hdr = 'false'
     $values = @"
 <?xml version="1.0" encoding="utf-8"?>

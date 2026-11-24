@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  PC Cloud Helper: responde ao "teste real de streaming" do PC Cloud.
+  Eclipse Helper: responde ao "teste real de streaming" do Eclipse.
 
 .DESCRIPTION
-  Escuta em UDP (porta 48100 por padrao). O PC Cloud manda:
+  Escuta em UDP (porta 48100 por padrao). O Eclipse manda:
     PING <n>                      -> responde PONG <n> (mede latencia)
     TEST <id> <kbps> <ms> <size>  -> envia pacotes UDP de <size> bytes a <kbps> por <ms>
                                      milissegundos e termina com um pacote DONE.
-  Nao tem relacao com o Apollo; so gera trafego de teste quando o PC Cloud pede.
+  Nao tem relacao com o Apollo; so gera trafego de teste quando o Eclipse pede.
 #>
 param([int]$Port = 48100)
 
@@ -19,7 +19,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 
-public static class PcCloudHelper {
+public static class EclipseHelper {
     const int MaxKbps = 400000, MaxMs = 10000, MaxSize = 1400;
 
     public static void Run(int port) {
@@ -27,7 +27,7 @@ public static class PcCloudHelper {
         sock.SendBufferSize = 8 * 1024 * 1024;
         sock.Bind(new IPEndPoint(IPAddress.Any, port));
         var buf = new byte[512];
-        Console.WriteLine("PC Cloud Helper ouvindo UDP " + port);
+        Console.WriteLine("Eclipse Helper ouvindo UDP " + port);
         while (true) {
             EndPoint from = new IPEndPoint(IPAddress.Any, 0);
             int n;
@@ -75,4 +75,4 @@ public static class PcCloudHelper {
 "@
 
 Add-Type -TypeDefinition $source -Language CSharp
-[PcCloudHelper]::Run($Port)
+[EclipseHelper]::Run($Port)

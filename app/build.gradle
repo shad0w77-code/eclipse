@@ -7,7 +7,7 @@ android {
 
     namespace 'com.limelight'
 
-    // PC Cloud release signing: key/keystore.properties + key/*.jks (both git-ignored)
+    // Eclipse release signing: key/keystore.properties + key/*.jks (both git-ignored)
     def releaseKeyProps = new Properties()
     def releaseKeyFile = rootProject.file('key/keystore.properties')
     if (releaseKeyFile.exists()) {
@@ -31,7 +31,7 @@ android {
         versionName "1.0"
         versionCode = 58
 
-        // PC Cloud: ship only English and Portuguese (other translations stay in the source tree)
+        // Eclipse: ship only English and Portuguese (other translations stay in the source tree)
         resourceConfigurations += ['en', 'pt', 'pt-rBR']
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
@@ -74,7 +74,7 @@ android {
 
             resValue "string",
                     "obtainium_app_url",
-                    // PC Cloud: no Obtainium update feed (the Artemis one would replace this app)
+                    // Eclipse: no Obtainium update feed (the Artemis one would replace this app)
                     "about:blank"
 
             applicationId "com.limelight"
@@ -116,10 +116,10 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".pccloud.debug"
-            resValue "string", "app_label", "PC Cloud"
-            resValue "string", "app_label_root", "PC Cloud (Root)"
-            resValue "string", "app_label_game", "PC Cloud (Game)"
+            applicationIdSuffix ".eclipse.debug"
+            resValue "string", "app_label", "Eclipse"
+            resValue "string", "app_label_root", "Eclipse (Root)"
+            resValue "string", "app_label_game", "Eclipse (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -155,11 +155,11 @@ android {
             // is to please change the applicationId before you publish.
             //
             // TL;DR: Leave the following line alone!
-            // PC Cloud: own application ID so it never collides with the official Artemis build
-            applicationIdSuffix ".pccloud"
-            resValue "string", "app_label", "PC Cloud"
-            resValue "string", "app_label_root", "PC Cloud (Root)"
-            resValue "string", "app_label_game", "PC Cloud (Game)"
+            // Eclipse: own application ID so it never collides with the official Artemis build
+            applicationIdSuffix ".eclipse"
+            resValue "string", "app_label", "Eclipse"
+            resValue "string", "app_label_root", "Eclipse (Root)"
+            resValue "string", "app_label_game", "Eclipse (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

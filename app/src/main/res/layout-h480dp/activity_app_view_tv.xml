@@ -23,13 +23,13 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_pccloud_foreground" />
+            android:src="@drawable/ic_eclipse_foreground" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:text="PC Cloud"
+            android:text="Eclipse"
             android:textColor="#F1EFE8"
             android:textSize="22sp"
             android:textStyle="bold" />

@@ -1,12 +1,12 @@
 # Changelog
 
-Todas as mudanças notáveis do **PC Cloud** estão documentadas neste arquivo.
+Todas as mudanças notáveis do **Eclipse** estão documentadas neste arquivo.
 
 O formato segue a recomendação [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-## [1.0] - 2026-11-22 (`pccloud-v1.0`)
+## [1.0] - 2026-11-24
 
-Primeira versão estável do **PC Cloud**, baseada no [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android), com experiência simplificada para celular e Android TV.
+Primeira versão estável do **Eclipse**, baseada no [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android), com experiência simplificada para celular e Android TV.
 
 ### Adicionado
 
@@ -19,7 +19,7 @@ Primeira versão estável do **PC Cloud**, baseada no [Artemis](https://github.c
   - Perfis de qualidade prontos, chip para `1440p` e suporte a perfil personalizado.
   - Teste de dispositivo local (tela, decodificador de hardware e qualidade do link).
 - **Teste real de streaming com velocímetro animado:**
-  - Verificação de tela, decodificadores (`HEVC`, `H.264`, `AV1`), medição de latência e rajada de tráfego UDP real contra o *PC Cloud Helper*, tolerante a oscilações de Wi-Fi.
+  - Verificação de tela, decodificadores (`HEVC`, `H.264`, `AV1`), medição de latência e rajada de tráfego UDP real contra o *Eclipse Helper*, tolerante a oscilações de Wi-Fi.
   - Recomendação automática e aplicação direta de resolução, FPS e bitrate.
 - **Overlay de desempenho em 3 níveis e menu rápido:**
   - Níveis *Mínimo*, *Compacto* e *Detalhado* (com gráfico de 30 s de *frame pacing*, engasgos por minuto, rede e dispositivo) com atalho rápido também na TV.
@@ -32,12 +32,12 @@ Primeira versão estável do **PC Cloud**, baseada no [Artemis](https://github.c
 - **Ferramentas auxiliares (`tools/`):**
   - `tools/install-tv.ps1` para compilar em release e instalar na TV/TV stick via ADB pela rede.
   - `tools/make-game-apps.ps1` e projeto `tools/gamestub/` para gerar e instalar mini-apps por jogo.
-  - `tools/host/install-helper.ps1` e `tools/host/pccloud-helper.ps1` para responder ao teste real de streaming no Windows (UDP `48100`).
+  - `tools/host/install-helper.ps1` e `tools/host/eclipse-helper.ps1` para responder ao teste real de streaming no Windows (UDP `48100`).
   - `tools/host/rtss-toggle.ps1` para alternar o RivaTuner no PC host.
 
 ### Alterado
 
-- Identidade visual completa para **PC Cloud** (`com.limelight.pccloud` / `com.limelight.pccloud.debug`), incluindo ícone adaptativo, banner de Android TV, cores e strings traduzidas para Português (`pt-BR`).
+- Identidade visual completa para **Eclipse** (`com.limelight.eclipse` / `com.limelight.eclipse.debug`), incluindo novo ícone adaptativo/monocromático, banner de Android TV, cores e strings traduzidas para Português (`pt-BR`).
 - Modo de latência simplificado substituindo as antigas opções de *frame pacing* e LFR, além de remoção do modo *Warp*.
 - Empacotamento de recursos enxugado para Português (`pt`, `pt-rBR`) e Inglês (`en`).
 - Configuração de assinatura de release via `key/keystore.properties` e `key/*.jks` (ignorados pelo Git).

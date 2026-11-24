@@ -1,4 +1,4 @@
-package com.pccloud.gamestub;
+package com.eclipse.gamestub;
 
 import android.app.Activity;
 import android.content.ComponentName;
@@ -7,7 +7,7 @@ import android.os.Bundle;
 import android.widget.Toast;
 
 /**
- * Opens one game through PC Cloud, exactly like a PC Cloud home-screen shortcut does
+ * Opens one game through Eclipse, exactly like an Eclipse home-screen shortcut does
  * (same ShortcutTrampoline activity and extras), then gets out of the way.
  */
 public class LaunchActivity extends Activity {
@@ -30,7 +30,7 @@ public class LaunchActivity extends Activity {
         try {
             startActivity(i);
         } catch (RuntimeException e) {
-            Toast.makeText(this, "Instale o PC Cloud para abrir este jogo", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Instale o Eclipse para abrir este jogo", Toast.LENGTH_LONG).show();
         }
         finish();
     }

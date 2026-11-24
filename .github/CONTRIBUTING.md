@@ -1,6 +1,6 @@
-# Como Contribuir com o PC Cloud
+# Como Contribuir com o Eclipse
 
-Obrigado pelo interesse em contribuir com o **PC Cloud**!
+Obrigado pelo interesse em contribuir com o **Eclipse**!
 
 ## Reportando bugs ou sugerindo melhorias
 
