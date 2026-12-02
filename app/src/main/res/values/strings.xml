@@ -751,9 +751,6 @@
     <string name="pccloud_tv_app_marked">%1$s marked. On the PC, run tools\make-game-apps.ps1 -Serial %2$s:5555 to install it.</string>
     <string name="pccloud_drawer_app_marked">%1$s marked. Connect the phone to the PC and run tools\\make-game-apps.ps1 to install it.</string>
     <string name="pccloud_drawer_app_failed">Could not prepare the app for the drawer</string>
-    <string name="pccloud_menu_rivatuner">Open/close RivaTuner on PC</string>
-    <string name="pccloud_menu_rivatuner_osd">RivaTuner overlay: show/hide (=)</string>
-    <string name="pccloud_rivatuner_missing">No RivaTuner command found on the PC. In the Apollo web UI, add a server command with RivaTuner in its name that runs tools\\host\\rtss-toggle.ps1, mark it as elevated, and allow this device to run server commands.</string>
     <string name="pccloud_cat_quality">Quality</string>
     <string name="pccloud_cat_image">Picture</string>
     <string name="pccloud_cat_controls">Controller</string>

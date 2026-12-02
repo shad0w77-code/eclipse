@@ -4,6 +4,12 @@ Todas as mudanças notáveis do **Eclipse** estão documentadas neste arquivo.
 
 O formato segue a recomendação [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Removido
+
+- Removidos os atalhos (`Select+L3`), as opções do menu rápido, as strings e o script `tools/host/rtss-toggle.ps1` de controle do RivaTuner (RTSS), mantendo intacto o overlay de desempenho integrado do Eclipse (`Select+R3`).
+
 ## [1.0] - 2026-11-24
 
 Primeira versão estável do **Eclipse**, baseada no [Artemis](https://github.com/ClassicOldSong/moonlight-android) (Moonlight Android), com experiência simplificada para celular e Android TV.

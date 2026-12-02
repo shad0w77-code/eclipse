@@ -2601,10 +2601,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.lastRbUpTime = event.getEventTime();
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBL:
-            if (context.overlayComboL3Consumed) {
-                context.overlayComboL3Consumed = false;
-                return true;
-            }
             context.inputMap &= ~ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
@@ -2831,14 +2827,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap |= ControllerPacket.RB_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBL:
-            // PC Cloud: Select+L3 presses the RivaTuner OSD hotkey (=); L3 is not sent to the host
-            if ((context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
-                if (event.getRepeatCount() == 0) {
-                    context.overlayComboL3Consumed = true;
-                    gestures.toggleRivaTunerOsd();
-                }
-                return true;
-            }
             context.inputMap |= ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
@@ -3194,7 +3182,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public boolean isDualShockStandaloneTouchpad;
         // PC Cloud: R3 was consumed by the Select+R3 overlay shortcut, so swallow its release too
         public boolean overlayComboR3Consumed;
-        public boolean overlayComboL3Consumed;
 
         public int emulatingButtonFlags = 0;
         public boolean hasSelect;
