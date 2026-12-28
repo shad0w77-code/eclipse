@@ -230,9 +230,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private TextView performanceOverlayBig;
 
-    // PC Cloud overlay (replaces the Lite/Big text overlays when the perf overlay is enabled)
+    // Eclipse glass HUD overlay (replaces the Lite/Big text overlays when the perf overlay is enabled)
     private static final String PCCLOUD_LEVEL_PREF = "pccloud_overlay_level";
-    private TextView pcCloudOverlayText;
+    private com.limelight.ui.EclipseOverlayView pcCloudOverlayView;
     private com.limelight.binding.video.PcCloudOverlay pcCloudOverlay;
     private int pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT;
     private final com.limelight.binding.video.PcCloudBitrateAdvisor bitrateAdvisor =
@@ -531,17 +531,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
-        pcCloudOverlayText = findViewById(R.id.pcCloudOverlay);
+        pcCloudOverlayView = findViewById(R.id.pcCloudOverlay);
         pcCloudOverlay = new com.limelight.binding.video.PcCloudOverlay(this);
         pcCloudLevel = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getInt(PCCLOUD_LEVEL_PREF, com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT);
-        pcCloudOverlayText.setOnClickListener(v -> {
+        pcCloudOverlayView.setOverlayController(pcCloudOverlay);
+        pcCloudOverlayView.setLevel(pcCloudLevel);
+        pcCloudOverlayView.setOnClickListener(v -> {
             pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.nextLevel(pcCloudLevel);
             android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
                     .putInt(PCCLOUD_LEVEL_PREF, pcCloudLevel).apply();
+            pcCloudOverlayView.setLevel(pcCloudLevel);
             applyPcCloudLevelLayout();
         });
-        pcCloudOverlayText.setOnLongClickListener(v -> {
+        pcCloudOverlayView.setOnLongClickListener(v -> {
             showGameMenu(null);
             return true;
         });
@@ -657,8 +660,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Check if the user has enabled performance stats overlay
         if (prefConfig.enablePerfOverlay) {
             performanceOverlayView.setVisibility(View.VISIBLE);
-            // PC Cloud: our overlay replaces the original Lite/Big text views
-            pcCloudOverlayText.setVisibility(View.VISIBLE);
+            // Eclipse: our glass overlay replaces the original Lite/Big text views
+            pcCloudOverlayView.setVisibility(View.VISIBLE);
             if (prefConfig.enablePerfOverlayBottom) {
                 //performanceOverlayView.getLayoutParams().layout_gravity = Gravity.BOTTOM;
                 FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) performanceOverlayView.getLayoutParams();
@@ -742,6 +745,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
             willStreamHdr = false;
             Toast.makeText(this, "Decoder does not support HDR10 profile", Toast.LENGTH_LONG).show();
+        }
+        if (pcCloudOverlayView != null) {
+            pcCloudOverlayView.setHdr(willStreamHdr);
         }
         // Display a message to the user if HEVC was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_HEVC && !decoderRenderer.isHevcSupported()) {
@@ -3983,8 +3989,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void onPcCloudStats(final com.limelight.binding.video.PcCloudStats stats) {
         runOnUiThread(() -> {
             bitrateAdvisor.record(stats);
+            pcCloudOverlay.recordSnapshot(stats);
             if (prefConfig.enablePerfOverlay) {
-                pcCloudOverlayText.setText(pcCloudOverlay.render(stats, pcCloudLevel));
+                pcCloudOverlayView.updateStats(stats, pcCloudLevel);
             }
         });
     }
@@ -4008,7 +4015,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
                         .putInt(PCCLOUD_LEVEL_PREF, pcCloudLevel).apply();
                 performanceOverlayView.setVisibility(View.VISIBLE);
-                pcCloudOverlayText.setVisibility(View.VISIBLE);
+                pcCloudOverlayView.setVisibility(View.VISIBLE);
+                pcCloudOverlayView.setLevel(pcCloudLevel);
                 applyPcCloudLevelLayout();
             } else {
                 performanceOverlayView.setVisibility(View.GONE);
@@ -4024,10 +4032,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // Minimal and detailed sit in the top-right corner; compact is centered along the top edge
     private void applyPcCloudLevelLayout() {
         android.widget.LinearLayout.LayoutParams params =
-                (android.widget.LinearLayout.LayoutParams) pcCloudOverlayText.getLayoutParams();
+                (android.widget.LinearLayout.LayoutParams) pcCloudOverlayView.getLayoutParams();
         params.gravity = pcCloudLevel == com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT
                 ? Gravity.CENTER_HORIZONTAL : Gravity.END;
-        pcCloudOverlayText.setLayoutParams(params);
+        pcCloudOverlayView.setLayoutParams(params);
     }
 
     @Override
@@ -4299,7 +4307,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         prefConfig.enablePerfOverlay = !prefConfig.enablePerfOverlay;
         if (prefConfig.enablePerfOverlay) {
             performanceOverlayView.setVisibility(View.VISIBLE);
-            pcCloudOverlayText.setVisibility(View.VISIBLE);
+            pcCloudOverlayView.setVisibility(View.VISIBLE);
+            pcCloudOverlayView.setLevel(pcCloudLevel);
+            applyPcCloudLevelLayout();
         } else {
             performanceOverlayView.setVisibility(View.GONE);
         }

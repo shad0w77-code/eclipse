@@ -34,7 +34,11 @@ public class PcCloudOverlay {
     private static final int LABEL = 0xFFB4B2A9;
     private static final int TEXT = 0xFFF1EFE8;
 
-    private static final int OK = 0, WARN = 1, BAD = 2;
+    public static final int STATUS_OK = 0;
+    public static final int STATUS_WARN = 1;
+    public static final int STATUS_BAD = 2;
+
+    private static final int OK = STATUS_OK, WARN = STATUS_WARN, BAD = STATUS_BAD;
 
     private static final int GRAPH_SECONDS = 30;
     private static final int STUTTER_WINDOW_SECONDS = 60;
@@ -141,6 +145,50 @@ public class PcCloudOverlay {
                 break;
         }
         return sb;
+    }
+
+    public void recordSnapshot(PcCloudStats s) {
+        if (s == null) {
+            return;
+        }
+        recordHistory(s);
+        readDeviceInfoIfStale();
+    }
+
+    public static float estimateTotalLatencyMs(PcCloudStats s) {
+        return s == null ? 0f : estimateTotalMs(s);
+    }
+
+    public int getStuttersLastMinute() {
+        return stuttersLastMinute();
+    }
+
+    public int getGapHistoryCount() {
+        return gapHistoryCount;
+    }
+
+    public float[] copyGapHistory(float[] out) {
+        if (out == null || out.length < GRAPH_SECONDS) {
+            out = new float[GRAPH_SECONDS];
+        }
+        System.arraycopy(frameGapHistoryMs, 0, out, 0, GRAPH_SECONDS);
+        return out;
+    }
+
+    public String getNetText() {
+        return netText;
+    }
+
+    public int getNetStatus() {
+        return netStatus;
+    }
+
+    public String getDeviceText() {
+        return deviceText;
+    }
+
+    public int getDeviceStatus() {
+        return deviceStatus;
     }
 
     // Host processing + one-way network trip + decode. Display latency is not included.

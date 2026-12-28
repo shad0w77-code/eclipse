@@ -46,3 +46,6 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
+
+# Eclipse HUD custom view
+-keep class com.limelight.ui.EclipseOverlayView { <init>(...); }
