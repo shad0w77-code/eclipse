@@ -51,6 +51,7 @@ public class PcCloudTvHome {
 
     /** PC Cloud: full screen like a game - no status or navigation bar (swipe shows them briefly). */
     public static void enterImmersive(Activity a) {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(a.getWindow(), false);
         androidx.core.view.WindowInsetsControllerCompat c =
                 androidx.core.view.WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView());
         c.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -185,7 +186,9 @@ public class PcCloudTvHome {
 
     private static String resName(int w, int h) {
         if (w == 3840 && h == 2160) return "4K";
-        if (h == 1440 || h == 1080 || h == 720) return h + "p";
+        if (w == 2560 && h == 1440) return "1440p";
+        if (w == 1920 && h == 1080) return "1080p";
+        if (w == 1280 && h == 720) return "720p";
         return w + "×" + h;
     }
 

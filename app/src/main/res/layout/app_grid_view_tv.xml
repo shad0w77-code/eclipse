@@ -16,4 +16,6 @@
     android:overScrollMode="never"
     android:scrollbars="none"
     android:clipToPadding="false"
-    android:paddingTop="6dp" />
+    android:gravity="center_vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp" />

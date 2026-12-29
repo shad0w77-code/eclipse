@@ -394,6 +394,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
+        // Eclipse: check GitHub for a newer release once per session
+        com.limelight.utils.EclipseUpdater.maybeCheckOnStartup(this);
+
         refreshProfileButton();
 
         inForeground = true;

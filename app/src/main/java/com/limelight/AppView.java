@@ -320,15 +320,23 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         tvHome = true;
         setContentView(tvHome ? R.layout.activity_app_view_tv : R.layout.activity_app_view);
         if (tvHome) {
-            // PC Cloud: keep the layout's own margins and only add room for a camera cutout
-            // (the system bars are hidden, so their insets are ignored on purpose)
-            View root = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+            // PC Cloud: edge-to-edge immersive home — skip UiHelper.notifyNewRootView() because
+            // its tappableElementInsets().top keeps pushing the screen down even when bars are hidden.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode =
+                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
+            com.limelight.ui.PcCloudTvHome.enterImmersive(this);
+            View contentParent = findViewById(android.R.id.content);
+            contentParent.setPadding(0, 0, 0, 0);
+            View root = ((android.view.ViewGroup) contentParent).getChildAt(0);
             final int pl = root.getPaddingLeft(), pt = root.getPaddingTop(), pr = root.getPaddingRight(), pb = root.getPaddingBottom();
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
                 androidx.core.graphics.Insets c = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout());
                 v.setPadding(pl + c.left, pt + c.top, pr + c.right, pb + c.bottom);
-                return insets;
+                return androidx.core.view.WindowInsetsCompat.CONSUMED;
             });
+            androidx.core.view.ViewCompat.requestApplyInsets(root);
         }
 
         // Allow floating expanded PiP overlays while browsing apps
@@ -336,7 +344,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             setShouldDockBigOverlays(false);
         }
 
-        UiHelper.notifyNewRootView(this);
+        if (!tvHome) {
+            UiHelper.notifyNewRootView(this);
+        }
 
         // PC Cloud: profiles are not used; hide the button (on TV it also stole the first focus)
         View profilesFab = findViewById(R.id.profilesButton);
@@ -454,6 +464,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         // PC Cloud: offer the bitrate suggestion left by the last streaming session
         com.limelight.binding.video.PcCloudBitrateAdvisor.maybeShowSuggestion(this);
+
+        // Eclipse: check GitHub for a newer release once per session
+        com.limelight.utils.EclipseUpdater.maybeCheckOnStartup(this);
 
         inForeground = true;
         startComputerUpdates();

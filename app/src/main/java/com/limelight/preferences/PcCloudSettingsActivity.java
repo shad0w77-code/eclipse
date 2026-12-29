@@ -59,6 +59,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     private LinearLayout content;
     private ScrollView scroll;
     private int[] nativeMode;
+    private List<int[]> nativeModes;
 
     // PC Cloud: full screen like a game; re-apply when the window regains focus
     @Override
@@ -73,8 +74,14 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        nativeMode = PreferenceConfiguration.getNativeMode(this);
-        if (nativeMode == null) nativeMode = new int[]{1920, 1080, 60};
+        nativeModes = PreferenceConfiguration.getNativeResolutions(this);
+        if (!nativeModes.isEmpty()) {
+            nativeMode = nativeModes.get(0);
+        } else {
+            nativeMode = new int[]{1920, 1080, 60};
+            nativeModes = new ArrayList<>();
+            nativeModes.add(nativeMode);
+        }
 
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
@@ -91,6 +98,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.limelight.utils.EclipseUpdater.resumePendingInstall(this);
         render(); // values may have changed in Advanced or in the streaming test
     }
 
@@ -121,7 +129,9 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         picture.addView(bitrateSlider());
         picture.addView(label("Latência"));
         picture.addView(latencySegments());
-        picture.addView(switchRow("Tela virtual no PC", K_VDISPLAY, true, false));
+        picture.addView(switchRow("Tela virtual no PC", K_VDISPLAY, true, true));
+        picture.addView(switchRow("Sugestões de qualidade ao desconectar",
+                com.limelight.binding.video.PcCloudBitrateAdvisor.PREF_ENABLED, true, false));
         content.addView(picture);
 
         header("OVERLAY DE DESEMPENHO");
@@ -142,6 +152,10 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
 
         LinearLayout more = card();
         more.addView(switchRow("Abrir direto no PC (quando só há um)", com.limelight.PcView.PREF_OPEN_SINGLE_PC, true, true));
+        more.addView(switchRow("Verificar atualizações ao abrir",
+                com.limelight.utils.EclipseUpdater.PREF_AUTO_CHECK, true, true));
+        more.addView(navRow("Verificar atualizações", "v" + com.limelight.BuildConfig.VERSION_NAME,
+                v -> com.limelight.utils.EclipseUpdater.checkForUpdates(this, true), true));
         more.addView(navRow("Avançado", "Mais opções", v -> {
             Intent i = new Intent(this, StreamSettings.class);
             i.putExtra(StreamSettings.EXTRA_ADVANCED_ONLY, true);
@@ -200,28 +214,86 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         return hero;
     }
 
+    private static boolean hasResolution(List<int[]> modes, int w, int h) {
+        for (int[] m : modes) {
+            if (m[0] == w && m[1] == h) return true;
+        }
+        return false;
+    }
+
     private View resolutionChips() {
         String current = prefs.getString(K_RES, nativeMode[0] + "x" + nativeMode[1]);
-        LinearLayout row = flow();
-        List<String[]> options = new ArrayList<>();
-        options.add(new String[]{nativeMode[0] + "x" + nativeMode[1], "Nativa " + nativeMode[0] + "×" + nativeMode[1]});
+        boolean multiNative = nativeModes.size() > 1;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        List<String[]> nativeOptions = new ArrayList<>();
+        boolean known = false;
+        for (int[] m : nativeModes) {
+            String value = m[0] + "x" + m[1];
+            String display = m[0] + "×" + m[1];
+            nativeOptions.add(new String[]{value, multiNative ? display : "Nativa " + display});
+            known |= value.equals(current);
+        }
+
+        List<String[]> stdOptions = new ArrayList<>();
         int[][] std = {{2560, 1440}, {1920, 1080}, {1280, 720}};
         String[] names = {"1440p", "1080p", "720p"};
         for (int i = 0; i < std.length; i++) {
             // Compare by width: phones are wider than 16:9, so 2560x1440 still fits a 3088x1440 screen
-            if (std[i][0] < nativeMode[0]) options.add(new String[]{std[i][0] + "x" + std[i][1], names[i]});
+            if (std[i][0] < nativeMode[0] && !hasResolution(nativeModes, std[i][0], std[i][1])) {
+                String value = std[i][0] + "x" + std[i][1];
+                stdOptions.add(new String[]{value, names[i]});
+                known |= value.equals(current);
+            }
         }
-        boolean known = false;
-        for (String[] o : options) known |= o[0].equals(current);
-        if (!known) options.add(new String[]{current, current.replace("x", "×")});
+        if (!known) {
+            stdOptions.add(new String[]{current, current.replace("x", "×")});
+        }
 
-        for (String[] o : options) {
-            row.addView(chip(o[1], o[0].equals(current), v -> {
-                prefs.edit().putString(K_RES, o[0]).putString(K_PRESET, "custom").apply();
-                render();
-            }));
+        if (multiNative) {
+            TextView nativeSub = text("Tela do aparelho (sem tarjas)", 11, MUTED, false);
+            nativeSub.setPadding(dp(2), dp(2), 0, dp(4));
+            box.addView(nativeSub);
+            LinearLayout nativeRow = flow();
+            for (String[] o : nativeOptions) {
+                nativeRow.addView(chip(o[1], o[0].equals(current), v -> {
+                    prefs.edit().putString(K_RES, o[0]).putString(K_PRESET, "custom").apply();
+                    render();
+                }));
+            }
+            box.addView(nativeRow);
+
+            if (!stdOptions.isEmpty()) {
+                TextView stdSub = text("Padrão 16:9", 11, MUTED, false);
+                stdSub.setPadding(dp(2), dp(2), 0, dp(4));
+                box.addView(stdSub);
+                LinearLayout stdRow = flow();
+                for (String[] o : stdOptions) {
+                    stdRow.addView(chip(o[1], o[0].equals(current), v -> {
+                        prefs.edit().putString(K_RES, o[0]).putString(K_PRESET, "custom").apply();
+                        render();
+                    }));
+                }
+                box.addView(stdRow);
+            }
+        } else {
+            LinearLayout row = flow();
+            for (String[] o : nativeOptions) {
+                row.addView(chip(o[1], o[0].equals(current), v -> {
+                    prefs.edit().putString(K_RES, o[0]).putString(K_PRESET, "custom").apply();
+                    render();
+                }));
+            }
+            for (String[] o : stdOptions) {
+                row.addView(chip(o[1], o[0].equals(current), v -> {
+                    prefs.edit().putString(K_RES, o[0]).putString(K_PRESET, "custom").apply();
+                    render();
+                }));
+            }
+            box.addView(row);
         }
-        return row;
+        return box;
     }
 
     private View fpsSegments() {

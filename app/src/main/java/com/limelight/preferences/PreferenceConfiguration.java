@@ -10,6 +10,12 @@ import android.view.Display;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.profiles.ProfilesManager;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class PreferenceConfiguration {
 
     public enum ScaleMode {
@@ -742,38 +748,49 @@ private static int getFramePacingValue(Context context) {
         return mode.startsWith("warp") ? "responsive" : mode;
     }
 
-    /** Native (largest) display mode as {width, height, maxFps}, or null if unknown. */
-    static int[] getNativeMode(Context context) {
+    /** All unique native display resolutions as {width, height, maxFps} (landscape), largest first. */
+    public static List<int[]> getNativeResolutions(Context context) {
+        List<int[]> result = new ArrayList<>();
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return null;
+            return result;
         }
         DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
         Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
         if (display == null) {
-            return null;
+            return result;
         }
-        int bestW = 0, bestH = 0;
+        Map<String, int[]> bySize = new LinkedHashMap<>();
         for (Display.Mode m : display.getSupportedModes()) {
             int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
             int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
-            if ((long) w * h > (long) bestW * bestH) {
-                bestW = w;
-                bestH = h;
+            if (w < 640 || h < 360) {
+                continue;
+            }
+            int fps = Math.round(m.getRefreshRate());
+            if (fps < 30) {
+                fps = 60;
+            }
+            String key = w + "x" + h;
+            int[] existing = bySize.get(key);
+            if (existing == null) {
+                bySize.put(key, new int[]{w, h, fps});
+            } else if (fps > existing[2]) {
+                existing[2] = fps;
             }
         }
-        if (bestW == 0) {
-            return null;
-        }
-        float bestFps = 0;
-        for (Display.Mode m : display.getSupportedModes()) {
-            int w = Math.max(m.getPhysicalWidth(), m.getPhysicalHeight());
-            int h = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
-            if (w == bestW && h == bestH) {
-                bestFps = Math.max(bestFps, m.getRefreshRate());
-            }
-        }
-        int fps = Math.round(bestFps);
-        return new int[]{bestW, bestH, fps < 30 ? 60 : fps};
+        result.addAll(bySize.values());
+        Collections.sort(result, (a, b) -> {
+            long areaA = (long) a[0] * a[1];
+            long areaB = (long) b[0] * b[1];
+            return Long.compare(areaB, areaA);
+        });
+        return result;
+    }
+
+    /** Native (largest) display mode as {width, height, maxFps}, or null if unknown. */
+    static int[] getNativeMode(Context context) {
+        List<int[]> modes = getNativeResolutions(context);
+        return modes.isEmpty() ? null : modes.get(0);
     }
 
     /**
@@ -781,7 +798,8 @@ private static int getFramePacingValue(Context context) {
      * preset; returns false for "custom" (nothing to change).
      */
     public static boolean applyQualityPreset(Context context, String preset) {
-        int[] nativeMode = getNativeMode(context);
+        List<int[]> nativeModes = getNativeResolutions(context);
+        int[] nativeMode = nativeModes.isEmpty() ? null : nativeModes.get(0);
         int nw = nativeMode != null ? nativeMode[0] : 1920;
         int nh = nativeMode != null ? nativeMode[1] : 1080;
         int nfps = nativeMode != null ? nativeMode[2] : 60;
@@ -795,12 +813,25 @@ private static int getFramePacingValue(Context context) {
             case "max":
                 w = nw; h = nh; fps = nfps; bitrateScale = 1.5f;
                 break;
-            case "balanced":
-                w = Math.min(nw, 1920); h = Math.min(nh, 1080); fps = Math.min(nfps, 60);
+            case "balanced": {
+                int[] pick = pickNativeAtMostHeight(nativeModes, 1080);
+                if (pick != null) {
+                    w = pick[0]; h = pick[1]; fps = Math.min(pick[2], 60);
+                } else {
+                    w = Math.min(nw, 1920); h = Math.min(nh, 1080); fps = Math.min(nfps, 60);
+                }
                 break;
-            case "saver":
-                w = Math.min(nw, 1280); h = Math.min(nh, 720); fps = Math.min(nfps, 60); bitrateScale = 0.8f;
+            }
+            case "saver": {
+                int[] pick = pickNativeAtMostHeight(nativeModes, 720);
+                if (pick != null) {
+                    w = pick[0]; h = pick[1]; fps = Math.min(pick[2], 60);
+                } else {
+                    w = Math.min(nw, 1280); h = Math.min(nh, 720); fps = Math.min(nfps, 60);
+                }
+                bitrateScale = 0.8f;
                 break;
+            }
             default:
                 return false;
         }
@@ -816,6 +847,16 @@ private static int getFramePacingValue(Context context) {
                 .putInt(BITRATE_PREF_STRING, bitrate)
                 .apply();
         return true;
+    }
+
+    private static int[] pickNativeAtMostHeight(List<int[]> modes, int maxHeight) {
+        // modes is sorted largest area first
+        for (int[] m : modes) {
+            if (m[1] <= maxHeight) {
+                return m;
+            }
+        }
+        return null;
     }
 
     /** PC Cloud: used by the bitrate advisor when the user accepts a suggestion. */

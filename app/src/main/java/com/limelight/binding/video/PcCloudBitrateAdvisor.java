@@ -21,6 +21,7 @@ import java.util.Locale;
  * user accepts it.
  */
 public class PcCloudBitrateAdvisor {
+    public static final String PREF_ENABLED = "pccloud_bitrate_advisor_enabled";
     private static final String PREF_SUGGESTED_KBPS = "pccloud_bitrate_suggested_kbps";
     private static final String PREF_CURRENT_KBPS = "pccloud_bitrate_current_kbps";
     private static final String PREF_REASON = "pccloud_bitrate_reason";
@@ -51,6 +52,10 @@ public class PcCloudBitrateAdvisor {
 
     /** Called when the session ends; stores a suggestion if there is one worth making. */
     public void finishSession(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!prefs.getBoolean(PREF_ENABLED, true)) {
+            return;
+        }
         if (samples < MIN_SAMPLES || targetMbps <= 0) {
             return;
         }
@@ -78,7 +83,7 @@ public class PcCloudBitrateAdvisor {
             return;
         }
 
-        PreferenceManager.getDefaultSharedPreferences(context).edit()
+        prefs.edit()
                 .putInt(PREF_SUGGESTED_KBPS, suggestedKbps)
                 .putInt(PREF_CURRENT_KBPS, currentKbps)
                 .putString(PREF_REASON, reason)
@@ -88,6 +93,10 @@ public class PcCloudBitrateAdvisor {
     /** Shows a pending suggestion (if any) and clears it whatever the answer. */
     public static void maybeShowSuggestion(Activity activity) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        if (!prefs.getBoolean(PREF_ENABLED, true)) {
+            prefs.edit().remove(PREF_SUGGESTED_KBPS).remove(PREF_CURRENT_KBPS).remove(PREF_REASON).apply();
+            return;
+        }
         int suggested = prefs.getInt(PREF_SUGGESTED_KBPS, 0);
         if (suggested <= 0 || activity.isFinishing()) {
             return;
@@ -105,6 +114,12 @@ public class PcCloudBitrateAdvisor {
                 .setMessage(message)
                 .setPositiveButton("Aplicar", (d, w) -> PreferenceConfiguration.setBitrateKbps(activity, suggested))
                 .setNegativeButton("Agora não", null)
+                .setNeutralButton("Não mostrar novamente", (d, w) -> {
+                    prefs.edit().putBoolean(PREF_ENABLED, false).apply();
+                    android.widget.Toast.makeText(activity,
+                            "Sugestões de qualidade desativadas (reative em Configurações)",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                })
                 .show();
     }
 
