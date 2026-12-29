@@ -49,3 +49,4 @@
 
 # Eclipse HUD custom view
 -keep class com.limelight.ui.EclipseOverlayView { <init>(...); }
+-keep class com.limelight.ui.EclipseKeyboardView { <init>(...); }

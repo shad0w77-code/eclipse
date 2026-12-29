@@ -301,6 +301,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
             game.runOnUiThread(() -> showMenu(device));
         }));
 
+        options.add(new MenuOption("Teclado virtual Eclipse", true,
+                game::toggleEclipseKeyboard));
+
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
                 game::toggleKeyboard));
 

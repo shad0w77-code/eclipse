@@ -233,6 +233,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // Eclipse glass HUD overlay (replaces the Lite/Big text overlays when the perf overlay is enabled)
     private static final String PCCLOUD_LEVEL_PREF = "pccloud_overlay_level";
     private com.limelight.ui.EclipseOverlayView pcCloudOverlayView;
+    private com.limelight.ui.EclipseKeyboardView eclipseKeyboardView;
     private com.limelight.binding.video.PcCloudOverlay pcCloudOverlay;
     private int pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT;
     private final com.limelight.binding.video.PcCloudBitrateAdvisor bitrateAdvisor =
@@ -549,6 +550,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return true;
         });
         applyPcCloudLevelLayout();
+
+        eclipseKeyboardView = findViewById(R.id.eclipseKeyboardView);
+        if (eclipseKeyboardView != null) {
+            eclipseKeyboardView.setListener(new com.limelight.ui.EclipseKeyboardView.Listener() {
+                @Override
+                public void onSendKeys(short[] keys) {
+                    sendKeys(keys);
+                }
+
+                @Override
+                public void onClose() {
+                    hideEclipseKeyboard();
+                }
+            });
+        }
 
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
 
@@ -2091,6 +2107,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return false;
         }
 
+        if (isEclipseKeyboardOpen() && handleEclipseKeyboardKeyDown(event)) {
+            return true;
+        }
+
         int deviceId = event.getDeviceId();
         if (prefConfig.ignoreSynthEvents && deviceId <= 0) {
             return false;
@@ -2180,6 +2200,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
+        }
+
+        if (isEclipseKeyboardOpen() && isEclipseKeyboardNavKey(event.getKeyCode())) {
+            return true;
         }
 
         int deviceId = event.getDeviceId();
@@ -4001,6 +4025,101 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
      * Turning it off only lasts for this session; the "show stats" setting decides the default.
      */
     @Override
+    public void toggleEclipseKeyboard() {
+        runOnUiThread(() -> {
+            if (eclipseKeyboardView == null) return;
+            if (eclipseKeyboardView.getVisibility() == View.VISIBLE) {
+                hideEclipseKeyboard();
+            } else {
+                eclipseKeyboardView.resetModifiers();
+                eclipseKeyboardView.setVisibility(View.VISIBLE);
+                eclipseKeyboardView.bringToFront();
+            }
+        });
+    }
+
+    @Override
+    public boolean isEclipseKeyboardOpen() {
+        return eclipseKeyboardView != null && eclipseKeyboardView.getVisibility() == View.VISIBLE;
+    }
+
+    @Override
+    public void hideEclipseKeyboard() {
+        runOnUiThread(() -> {
+            if (eclipseKeyboardView != null) {
+                eclipseKeyboardView.resetModifiers();
+                eclipseKeyboardView.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private boolean isEclipseKeyboardNavKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BUTTON_X:
+            case KeyEvent.KEYCODE_BUTTON_L1:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean handleEclipseKeyboardKeyDown(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        if (!isEclipseKeyboardNavKey(keyCode)) {
+            return false;
+        }
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_UP:
+                eclipseKeyboardView.moveSelection(-1, 0);
+                break;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                eclipseKeyboardView.moveSelection(1, 0);
+                break;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                eclipseKeyboardView.moveSelection(0, -1);
+                break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                eclipseKeyboardView.moveSelection(0, 1);
+                break;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+                if (event.getRepeatCount() == 0) {
+                    eclipseKeyboardView.pressSelected();
+                }
+                break;
+            case KeyEvent.KEYCODE_BUTTON_X:
+                eclipseKeyboardView.pressBackspace();
+                break;
+            case KeyEvent.KEYCODE_BUTTON_L1:
+                if (event.getRepeatCount() == 0) {
+                    eclipseKeyboardView.toggleShift();
+                }
+                break;
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+                if (event.getRepeatCount() == 0) {
+                    hideEclipseKeyboard();
+                }
+                break;
+        }
+        return true;
+    }
+
+    @Override
     public void sendAltF4() {
         runOnUiThread(() -> {
             sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4});
@@ -4090,6 +4209,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
+        if (isEclipseKeyboardOpen()) {
+            hideEclipseKeyboard();
+            return;
+        }
         if(prefConfig.enableBackMenu){
             showGameMenu(null);
             return;

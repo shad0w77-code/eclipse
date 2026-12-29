@@ -2590,6 +2590,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap &= ~ControllerPacket.X_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_Y:
+            if (context.keyboardComboYConsumed) {
+                context.keyboardComboYConsumed = false;
+                return true;
+            }
             context.inputMap &= ~ControllerPacket.Y_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_L1:
@@ -2822,6 +2826,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap |= ControllerPacket.X_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_Y:
+            // Eclipse: Select+Y toggles the modern virtual keyboard overlay; Y is not sent to the host
+            if ((context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
+                if (event.getRepeatCount() == 0) {
+                    context.keyboardComboYConsumed = true;
+                    gestures.toggleEclipseKeyboard();
+                }
+                return true;
+            }
             context.inputMap |= ControllerPacket.Y_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_L1:
@@ -3196,6 +3208,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public boolean overlayComboR3Consumed;
         // Eclipse: L3 was consumed by the Select+L3 Alt+F4 shortcut, so swallow its release too
         public boolean altF4ComboL3Consumed;
+        // Eclipse: Y was consumed by the Select+Y virtual keyboard shortcut, so swallow its release too
+        public boolean keyboardComboYConsumed;
 
         public int emulatingButtonFlags = 0;
         public boolean hasSelect;

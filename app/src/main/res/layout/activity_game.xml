@@ -128,4 +128,12 @@
         android:visibility="gone"
         android:elevation="9999dp" />
 
+    <!-- Eclipse modern virtual keyboard (F1-F12, modifiers, arrows, Alt+F4) -->
+    <com.limelight.ui.EclipseKeyboardView
+        android:id="@+id/eclipseKeyboardView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="10000dp"
+        android:visibility="gone" />
+
 </merge>
