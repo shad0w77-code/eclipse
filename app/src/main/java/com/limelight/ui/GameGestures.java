@@ -9,4 +9,7 @@ public interface GameGestures {
 
     /** PC Cloud: advance the performance overlay to its next level (controller shortcut). */
     default void cyclePerfOverlay(){};
+
+    /** Eclipse: send Alt+F4 to close the focused PC game (controller shortcut). */
+    default void sendAltF4(){};
 }

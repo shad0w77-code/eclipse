@@ -137,7 +137,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         header("OVERLAY DE DESEMPENHO");
         LinearLayout overlay = card();
         overlay.addView(overlaySegments());
-        TextView hint = text("No jogo: toque no overlay ou Select + R3 para trocar", 12, MUTED, false);
+        TextView hint = text("No jogo: Select + R3 alterna o overlay · Select + L3 envia Alt+F4", 12, MUTED, false);
         hint.setPadding(dp(2), dp(6), 0, dp(10));
         overlay.addView(hint);
         content.addView(overlay);

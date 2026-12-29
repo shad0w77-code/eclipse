@@ -2601,6 +2601,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.lastRbUpTime = event.getEventTime();
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBL:
+            if (context.altF4ComboL3Consumed) {
+                context.altF4ComboL3Consumed = false;
+                return true;
+            }
             context.inputMap &= ~ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
@@ -2827,6 +2831,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             context.inputMap |= ControllerPacket.RB_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBL:
+            // Eclipse: Select+L3 sends Alt+F4 to close the current PC game; L3 is not sent to the host
+            if ((context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
+                if (event.getRepeatCount() == 0) {
+                    context.altF4ComboL3Consumed = true;
+                    gestures.sendAltF4();
+                }
+                return true;
+            }
             context.inputMap |= ControllerPacket.LS_CLK_FLAG;
             break;
         case KeyEvent.KEYCODE_BUTTON_THUMBR:
@@ -3182,6 +3194,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public boolean isDualShockStandaloneTouchpad;
         // PC Cloud: R3 was consumed by the Select+R3 overlay shortcut, so swallow its release too
         public boolean overlayComboR3Consumed;
+        // Eclipse: L3 was consumed by the Select+L3 Alt+F4 shortcut, so swallow its release too
+        public boolean altF4ComboL3Consumed;
 
         public int emulatingButtonFlags = 0;
         public boolean hasSelect;

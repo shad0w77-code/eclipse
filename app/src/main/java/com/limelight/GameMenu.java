@@ -292,6 +292,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
         options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
 
+        options.add(new MenuOption("Fechar jogo (Alt+F4)", true,
+                () -> sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4})));
+
         // PC Cloud: step through the overlay levels and reopen the menu so it can be pressed again
         options.add(new MenuOption("Overlay: " + game.getPerfOverlayLevelName() + " ▸", () -> {
             game.cyclePerfOverlay();

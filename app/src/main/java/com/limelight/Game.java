@@ -4001,6 +4001,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
      * Turning it off only lasts for this session; the "show stats" setting decides the default.
      */
     @Override
+    public void sendAltF4() {
+        runOnUiThread(() -> {
+            sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4});
+            Toast.makeText(Game.this, "Alt+F4 enviado", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @Override
     public void cyclePerfOverlay() {
         runOnUiThread(() -> {
             if (!prefConfig.enablePerfOverlay) {
