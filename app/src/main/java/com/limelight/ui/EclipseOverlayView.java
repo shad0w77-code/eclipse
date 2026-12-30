@@ -25,6 +25,9 @@ import java.util.Locale;
  * dashboard (540x212/228) with 4 metric tiles and a 30 s frametime area curve.
  */
 public class EclipseOverlayView extends View {
+    public static final int[] SCALE_PRESETS = {75, 90, 100, 115, 130, 150};
+    public static final int DEFAULT_SCALE_PERCENT = 100;
+
     private static final float LOGICAL_MIN_W = 236f;
     private static final float LOGICAL_MIN_HDR_W = 278f;
     private static final float LOGICAL_COMPACT_W = 680f;
@@ -91,6 +94,7 @@ public class EclipseOverlayView extends View {
     private float logicalW = LOGICAL_COMPACT_W;
     private float logicalH = LOGICAL_BAR_H;
     private float renderScale = 1f;
+    private int scalePercent = DEFAULT_SCALE_PERCENT;
 
     // Cached shaders to avoid per-frame allocations
     private Shader cachedCardShader;
@@ -162,6 +166,15 @@ public class EclipseOverlayView extends View {
         invalidate();
     }
 
+    public void setScalePercent(int percent) {
+        int clamped = Math.max(75, Math.min(150, percent));
+        if (this.scalePercent != clamped) {
+            this.scalePercent = clamped;
+            requestLayout();
+            invalidate();
+        }
+    }
+
     public void updateStats(PcCloudStats stats, int level) {
         this.lastStats = stats;
         int clamped = clampLevel(level);
@@ -228,7 +241,7 @@ public class EclipseOverlayView extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         updateLogicalDimensions();
         float dp = getResources().getDisplayMetrics().density;
-        float baseScale = dp * (isTelevision() ? 0.85f : 0.72f);
+        float baseScale = dp * (isTelevision() ? 0.85f : 0.72f) * (scalePercent / 100f);
 
         int widthMode = MeasureSpec.getMode(widthMeasureSpec);
         int widthSize = MeasureSpec.getSize(widthMeasureSpec);

@@ -301,6 +301,11 @@ public class GameMenu implements Game.GameMenuCallbacks {
             game.runOnUiThread(() -> showMenu(device));
         }));
 
+        options.add(new MenuOption("Tamanho do overlay: " + game.getPerfOverlayScalePercent() + "% ▸", () -> {
+            game.cyclePerfOverlayScale();
+            game.runOnUiThread(() -> showMenu(device));
+        }));
+
         options.add(new MenuOption("Teclado virtual Eclipse", true,
                 game::toggleEclipseKeyboard));
 

@@ -30,7 +30,8 @@ import com.limelight.preferences.PreferenceConfiguration;
  */
 public class PcCloudTvHome {
     private static final int TEXT = 0xFFF1EFE8, MUTED = 0xFF888780, ACCENT = 0xFF22D3EE;
-    private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level";
+    private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level",
+            K_OVERLAY_SCALE = "pccloud_overlay_scale";
     private static final String K_LATENCY = "pccloud_latency_mode", K_LAST_TEST_KBPS = "pccloud_last_test_kbps";
 
     /** What the touchable button hints do (same as the controller buttons). */
@@ -105,7 +106,12 @@ public class PcCloudTvHome {
                 + Math.round(cfg.bitrate / 1000f) + " Mbps");
 
         boolean on = prefs.getBoolean(K_OVERLAY, false);
-        overlayValue.setText(on ? PcCloudOverlay.levelName(prefs.getInt(K_OVERLAY_LEVEL, 2)) : "Desligado");
+        int scale = prefs.getInt(K_OVERLAY_SCALE, EclipseOverlayView.DEFAULT_SCALE_PERCENT);
+        String overlayLabel = PcCloudOverlay.levelName(prefs.getInt(K_OVERLAY_LEVEL, 2));
+        if (on && scale != 100) {
+            overlayLabel += " · " + scale + "%";
+        }
+        overlayValue.setText(on ? overlayLabel : "Desligado");
 
         latencyValue.setText("responsive".equals(prefs.getString(K_LATENCY, "balanced")) ? "Responsivo" : "Equilibrado");
 

@@ -47,7 +47,8 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     // Keys shared with PreferenceConfiguration / Game
     private static final String K_RES = "list_resolution", K_FPS = "list_fps", K_BITRATE = "seekbar_bitrate_kbps";
     private static final String K_VDISPLAY = "checkbox_use_virtual_display";
-    private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level";
+    private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level",
+            K_OVERLAY_SCALE = "pccloud_overlay_scale";
     private static final String K_RUMBLE = "checkbox_enable_rumble", K_FLIP = "checkbox_flip_face_buttons";
     private static final String K_AUDIO = "list_audio_config", K_HOST_AUDIO = "checkbox_host_audio";
     private static final String K_PRESET = "pccloud_preset";
@@ -137,6 +138,8 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         header("OVERLAY DE DESEMPENHO");
         LinearLayout overlay = card();
         overlay.addView(overlaySegments());
+        overlay.addView(label("Tamanho do overlay"));
+        overlay.addView(overlayScaleSegments());
         TextView hint = text("No jogo: Select + R3 overlay · Select + L3 Alt+F4 · Select + Y teclado", 12, MUTED, false);
         hint.setPadding(dp(2), dp(6), 0, dp(10));
         overlay.addView(hint);
@@ -402,6 +405,23 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
             SharedPreferences.Editor e = prefs.edit().putBoolean(K_OVERLAY, idx > 0);
             if (idx > 0) e.putInt(K_OVERLAY_LEVEL, idx);
             e.apply();
+            render();
+        });
+    }
+
+    private View overlayScaleSegments() {
+        int[] presets = com.limelight.ui.EclipseOverlayView.SCALE_PRESETS;
+        int current = prefs.getInt(K_OVERLAY_SCALE, com.limelight.ui.EclipseOverlayView.DEFAULT_SCALE_PERCENT);
+        String[] labels = new String[presets.length];
+        int selected = 2; // 100%
+        for (int i = 0; i < presets.length; i++) {
+            labels[i] = presets[i] + "%";
+            if (presets[i] == current) {
+                selected = i;
+            }
+        }
+        return segmented(labels, selected, idx -> {
+            prefs.edit().putInt(K_OVERLAY_SCALE, presets[idx]).apply();
             render();
         });
     }

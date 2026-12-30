@@ -232,10 +232,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     // Eclipse glass HUD overlay (replaces the Lite/Big text overlays when the perf overlay is enabled)
     private static final String PCCLOUD_LEVEL_PREF = "pccloud_overlay_level";
+    private static final String PCCLOUD_SCALE_PREF = "pccloud_overlay_scale";
     private com.limelight.ui.EclipseOverlayView pcCloudOverlayView;
     private com.limelight.ui.EclipseKeyboardView eclipseKeyboardView;
     private com.limelight.binding.video.PcCloudOverlay pcCloudOverlay;
     private int pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT;
+    private int pcCloudOverlayScale = com.limelight.ui.EclipseOverlayView.DEFAULT_SCALE_PERCENT;
     private final com.limelight.binding.video.PcCloudBitrateAdvisor bitrateAdvisor =
             new com.limelight.binding.video.PcCloudBitrateAdvisor();
 
@@ -536,7 +538,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         pcCloudOverlay = new com.limelight.binding.video.PcCloudOverlay(this);
         pcCloudLevel = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getInt(PCCLOUD_LEVEL_PREF, com.limelight.binding.video.PcCloudOverlay.LEVEL_COMPACT);
+        pcCloudOverlayScale = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getInt(PCCLOUD_SCALE_PREF, com.limelight.ui.EclipseOverlayView.DEFAULT_SCALE_PERCENT);
         pcCloudOverlayView.setOverlayController(pcCloudOverlay);
+        pcCloudOverlayView.setScalePercent(pcCloudOverlayScale);
         pcCloudOverlayView.setLevel(pcCloudLevel);
         pcCloudOverlayView.setOnClickListener(v -> {
             pcCloudLevel = com.limelight.binding.video.PcCloudOverlay.nextLevel(pcCloudLevel);
@@ -4154,6 +4159,30 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public String getPerfOverlayLevelName() {
         return com.limelight.binding.video.PcCloudOverlay.levelName(
                 prefConfig.enablePerfOverlay ? pcCloudLevel : 0);
+    }
+
+    public int getPerfOverlayScalePercent() {
+        return pcCloudOverlayScale;
+    }
+
+    public void cyclePerfOverlayScale() {
+        runOnUiThread(() -> {
+            int[] presets = com.limelight.ui.EclipseOverlayView.SCALE_PRESETS;
+            int idx = 0;
+            for (int i = 0; i < presets.length; i++) {
+                if (presets[i] == pcCloudOverlayScale) {
+                    idx = (i + 1) % presets.length;
+                    break;
+                }
+            }
+            pcCloudOverlayScale = presets[idx];
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putInt(PCCLOUD_SCALE_PREF, pcCloudOverlayScale).apply();
+            if (pcCloudOverlayView != null) {
+                pcCloudOverlayView.setScalePercent(pcCloudOverlayScale);
+                applyPcCloudLevelLayout();
+            }
+        });
     }
 
     // Minimal and detailed sit in the top-right corner; compact is centered along the top edge
