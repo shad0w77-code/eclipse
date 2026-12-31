@@ -794,6 +794,61 @@ private static int getFramePacingValue(Context context) {
     }
 
     /**
+     * Merges physical display modes with intermediate resolutions matching the device's
+     * exact aspect ratio from 720p up to the largest native resolution. Widths are rounded
+     * to multiples of 8 for clean hardware encoding/decoding and virtual display support.
+     */
+    public static List<int[]> buildResolutionsWithIntermediates(List<int[]> nativeModes) {
+        List<int[]> result = new ArrayList<>();
+        if (nativeModes == null || nativeModes.isEmpty()) {
+            return result;
+        }
+        int[] maxMode = nativeModes.get(0);
+        int maxW = maxMode[0];
+        int maxH = maxMode[1];
+        int maxFps = maxMode[2];
+        double aspect = (double) maxW / (double) maxH;
+
+        Map<String, int[]> bySize = new LinkedHashMap<>();
+        for (int[] m : nativeModes) {
+            bySize.put(m[0] + "x" + m[1], new int[]{m[0], m[1], m[2]});
+        }
+
+        int[] candidateHeights = {1800, 1620, 1440, 1344, 1280, 1200, 1080, 960, 900, 800, 720};
+        for (int h : candidateHeights) {
+            if (h < 720 || h >= maxH) {
+                continue;
+            }
+            boolean nearExisting = false;
+            for (int[] m : nativeModes) {
+                if (Math.abs(m[1] - h) < 40) {
+                    nearExisting = true;
+                    break;
+                }
+            }
+            if (nearExisting) {
+                continue;
+            }
+            int w = (int) (Math.round((h * aspect) / 8.0) * 8L);
+            if (w < 640 || w >= maxW) {
+                continue;
+            }
+            String key = w + "x" + h;
+            if (!bySize.containsKey(key)) {
+                bySize.put(key, new int[]{w, h, maxFps});
+            }
+        }
+
+        result.addAll(bySize.values());
+        Collections.sort(result, (a, b) -> {
+            long areaA = (long) a[0] * a[1];
+            long areaB = (long) b[0] * b[1];
+            return Long.compare(areaB, areaA);
+        });
+        return result;
+    }
+
+    /**
      * PC Cloud quality profiles. Writes resolution, frame rate and bitrate for the chosen
      * preset; returns false for "custom" (nothing to change).
      */

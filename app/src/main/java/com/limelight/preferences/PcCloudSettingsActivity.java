@@ -47,6 +47,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     // Keys shared with PreferenceConfiguration / Game
     private static final String K_RES = "list_resolution", K_FPS = "list_fps", K_BITRATE = "seekbar_bitrate_kbps";
     private static final String K_VDISPLAY = "checkbox_use_virtual_display";
+    private static final String K_EXTRA_RES = "pccloud_extra_native_resolutions";
     private static final String K_OVERLAY = "checkbox_enable_perf_overlay", K_OVERLAY_LEVEL = "pccloud_overlay_level",
             K_OVERLAY_SCALE = "pccloud_overlay_scale";
     private static final String K_RUMBLE = "checkbox_enable_rumble", K_FLIP = "checkbox_flip_face_buttons";
@@ -125,6 +126,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         LinearLayout picture = card();
         picture.addView(label("Resolução"));
         picture.addView(resolutionChips());
+        picture.addView(switchRow("Resoluções intermediárias (720p até nativa)", K_EXTRA_RES, false, true, this::render));
         picture.addView(label("FPS"));
         picture.addView(fpsSegments());
         picture.addView(bitrateSlider());
@@ -226,13 +228,17 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
 
     private View resolutionChips() {
         String current = prefs.getString(K_RES, nativeMode[0] + "x" + nativeMode[1]);
-        boolean multiNative = nativeModes.size() > 1;
+        boolean showExtra = prefs.getBoolean(K_EXTRA_RES, false);
+        List<int[]> displayNative = showExtra
+                ? PreferenceConfiguration.buildResolutionsWithIntermediates(nativeModes)
+                : nativeModes;
+        boolean multiNative = displayNative.size() > 1;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
 
         List<String[]> nativeOptions = new ArrayList<>();
         boolean known = false;
-        for (int[] m : nativeModes) {
+        for (int[] m : displayNative) {
             String value = m[0] + "x" + m[1];
             String display = m[0] + "×" + m[1];
             nativeOptions.add(new String[]{value, multiNative ? display : "Nativa " + display});
@@ -244,7 +250,7 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         String[] names = {"1440p", "1080p", "720p"};
         for (int i = 0; i < std.length; i++) {
             // Compare by width: phones are wider than 16:9, so 2560x1440 still fits a 3088x1440 screen
-            if (std[i][0] < nativeMode[0] && !hasResolution(nativeModes, std[i][0], std[i][1])) {
+            if (std[i][0] < nativeMode[0] && !hasResolution(displayNative, std[i][0], std[i][1])) {
                 String value = std[i][0] + "x" + std[i][1];
                 stdOptions.add(new String[]{value, names[i]});
                 known |= value.equals(current);
@@ -614,6 +620,10 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
     }
 
     private View switchRow(String title, String key, boolean def, boolean divider) {
+        return switchRow(title, key, def, divider, null);
+    }
+
+    private View switchRow(String title, String key, boolean def, boolean divider, Runnable onToggle) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(12), 0, dp(12));
@@ -621,7 +631,12 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         SwitchCompat sw = new SwitchCompat(this);
         sw.setChecked(prefs.getBoolean(key, def));
-        sw.setOnCheckedChangeListener((b, checked) -> prefs.edit().putBoolean(key, checked).apply());
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean(key, checked).apply();
+            if (onToggle != null) {
+                onToggle.run();
+            }
+        });
         row.addView(sw);
         row.setOnClickListener(v -> sw.toggle());
         return withDivider(row, divider);
