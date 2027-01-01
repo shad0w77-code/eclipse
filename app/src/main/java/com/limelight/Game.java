@@ -1485,17 +1485,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private boolean shouldIgnoreInsetsForResolution(int width, int height) {
         // Never ignore insets for non-native resolutions
-        if (!PreferenceConfiguration.isNativeResolution(width, height)) {
+        if (!PreferenceConfiguration.isNativeResolution(width, height) || width <= 0 || height <= 0) {
             return false;
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            double streamAspect = (double) Math.max(width, height) / (double) Math.min(width, height);
             Display display = getActiveDisplay(Game.this, prefConfig);
             for (Display.Mode candidate : display.getSupportedModes()) {
+                int cw = candidate.getPhysicalWidth();
+                int ch = candidate.getPhysicalHeight();
                 // Ignore insets if this is an exact match for the display resolution
-                if ((width == candidate.getPhysicalWidth() && height == candidate.getPhysicalHeight()) ||
-                        (height == candidate.getPhysicalWidth() && width == candidate.getPhysicalHeight())) {
+                if ((width == cw && height == ch) ||
+                        (height == cw && width == ch)) {
                     return true;
+                }
+                // Also ignore insets for intermediate native-aspect resolutions (e.g. 2744x1280 on 3088x1440)
+                if (cw > 0 && ch > 0) {
+                    double modeAspect = (double) Math.max(cw, ch) / (double) Math.min(cw, ch);
+                    if (Math.abs(streamAspect - modeAspect) / modeAspect <= 0.015) {
+                        return true;
+                    }
                 }
             }
         }
@@ -1674,6 +1684,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 LimeLog.info("Stream has compatible aspect ratio with output display");
                 aspectRatioMatch = true;
             }
+        }
+
+        if (!aspectRatioMatch && shouldIgnoreInsetsForResolution(displayWidth, displayHeight)) {
+            aspectRatioMatch = true;
         }
 
         // Don't do setFixedSize since it might not update the view dimensions correctly when entering PiP mode
