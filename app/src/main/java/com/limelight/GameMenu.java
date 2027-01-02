@@ -251,10 +251,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_toggle_hud), true, game::toggleHUD));
         options.add(new MenuOption(getString(R.string.game_menu_toggle_floating_button), true, game::toggleFloatingButtonVisibility));
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard_model), true, game::toggleKeyboardController));
-        if (!game.isOnExternalDisplay()) {
-            options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_model), true, game::toggleVirtualController));
-        }
-        options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_keyboard_model), true, game::toggleFullKeyboard));
         options.add(new MenuOption(getString(R.string.game_menu_task_manager), true, () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE})));
 
         // **FIXED:** This is a UI navigation action, so it should not use withGameFocus.
@@ -285,6 +281,41 @@ public class GameMenu implements Game.GameMenuCallbacks {
         showMenuDialog(getString(R.string.game_menu_server_cmd), options.toArray(new MenuOption[options.size()]));
     }
 
+    private void showVirtualControllerMenu(GameInputDevice device) {
+        List<MenuOption> options = new ArrayList<>();
+
+        options.add(new MenuOption("Botões L3 / R3: " + (game.isEclipseVpadL3R3Visible() ? "Visíveis" : "Ocultos") + " ▸", () -> {
+            game.toggleEclipseVpadL3R3();
+            game.runOnUiThread(() -> showVirtualControllerMenu(device));
+        }));
+
+        options.add(new MenuOption("Opacidade: " + game.getEclipseVpadOpacity() + "% ▸", () -> {
+            game.cycleEclipseVpadOpacity();
+            game.runOnUiThread(() -> showVirtualControllerMenu(device));
+        }));
+
+        options.add(new MenuOption("Tamanho: " + game.getEclipseVpadScale() + "% ▸", () -> {
+            game.cycleEclipseVpadScale();
+            game.runOnUiThread(() -> showVirtualControllerMenu(device));
+        }));
+
+        options.add(new MenuOption("Símbolos: " + game.getEclipseVpadStyleLabel() + " ▸", () -> {
+            game.cycleEclipseVpadStyle();
+            game.runOnUiThread(() -> showVirtualControllerMenu(device));
+        }));
+
+        options.add(new MenuOption("Editar posição dos botões", true, game::startEclipseVpadEditMode));
+
+        options.add(new MenuOption("Restaurar layout padrão", () -> {
+            game.resetEclipseVpadLayout();
+            game.runOnUiThread(() -> showVirtualControllerMenu(device));
+        }));
+
+        options.add(new MenuOption("Voltar", () -> game.runOnUiThread(() -> showMenu(device))));
+
+        showMenuDialog("Controle virtual Eclipse", options.toArray(new MenuOption[0]));
+    }
+
     public void showMenu(GameInputDevice device) {
         List<MenuOption> options = new ArrayList<>();
 
@@ -309,8 +340,16 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption("Teclado virtual Eclipse", true,
                 game::toggleEclipseKeyboard));
 
-        options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
-                game::toggleKeyboard));
+        if (!game.isOnExternalDisplay()) {
+            options.add(new MenuOption("Controle virtual: " + (game.isEclipseVirtualControllerVisible() ? "Ligado" : "Desligado") + " ▸", () -> {
+                game.toggleEclipseVirtualController();
+                game.runOnUiThread(() -> showMenu(device));
+            }));
+            if (game.isEclipseVirtualControllerVisible()) {
+                options.add(new MenuOption("Ajustar controle virtual ▸", () ->
+                        game.runOnUiThread(() -> showVirtualControllerMenu(device))));
+            }
+        }
 
         if (dialogScreenContext == game) {
             options.add(new MenuOption(getString(R.string.game_menu_rotate_screen), true,

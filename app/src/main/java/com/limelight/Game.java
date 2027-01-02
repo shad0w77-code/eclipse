@@ -21,7 +21,6 @@ import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
-import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
@@ -170,7 +169,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
-    private VirtualController virtualController;
+    private com.limelight.ui.EclipseVirtualControllerView eclipseVirtualControllerView;
+    private boolean eclipseVpadVisibleBeforePip = false;
 
     private KeyBoardController keyBoardController;
 
@@ -556,8 +556,35 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
         applyPcCloudLevelLayout();
 
+        eclipseVirtualControllerView = findViewById(R.id.eclipseVirtualControllerView);
+        if (eclipseVirtualControllerView != null) {
+            eclipseVirtualControllerView.setListener(new com.limelight.ui.EclipseVirtualControllerView.Listener() {
+                @Override
+                public void onInputStateChanged(int buttonFlags, short lsX, short lsY, short rsX, short rsY, byte lt, byte rt) {
+                    if (controllerHandler != null) {
+                        controllerHandler.reportOscState(buttonFlags, lsX, lsY, rsX, rsY, lt, rt);
+                    }
+                }
+
+                @Override
+                public void onOpenMenu() {
+                    showGameMenu(null);
+                }
+
+                @Override
+                public void onShowL3R3Changed(boolean shown) {
+                    android.preference.PreferenceManager.getDefaultSharedPreferences(Game.this).edit()
+                            .putBoolean(com.limelight.ui.EclipseVirtualControllerView.PREF_SHOW_L3R3, shown).apply();
+                    if (eclipseKeyboardView != null) {
+                        eclipseKeyboardView.setL3R3Shown(shown);
+                    }
+                }
+            });
+        }
+
         eclipseKeyboardView = findViewById(R.id.eclipseKeyboardView);
         if (eclipseKeyboardView != null) {
+            eclipseKeyboardView.setL3R3Shown(eclipseVirtualControllerView != null && eclipseVirtualControllerView.isShowL3R3());
             eclipseKeyboardView.setListener(new com.limelight.ui.EclipseKeyboardView.Listener() {
                 @Override
                 public void onSendKeys(short[] keys) {
@@ -567,6 +594,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 @Override
                 public void onClose() {
                     hideEclipseKeyboard();
+                }
+
+                @Override
+                public void onToggleL3R3() {
+                    toggleEclipseVpadL3R3();
                 }
             });
         }
@@ -1160,9 +1192,152 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void initVirtualController(){
-        virtualController = new VirtualController(controllerHandler, (FrameLayout)rootView, this);
-        virtualController.refreshLayout();
-        virtualController.show();
+        showEclipseVirtualController();
+    }
+
+    public void showEclipseVirtualController() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            eclipseVirtualControllerView.loadPreferences();
+            eclipseVirtualControllerView.setVisibility(View.VISIBLE);
+            eclipseVirtualControllerView.bringToFront();
+            if (eclipseKeyboardView != null && eclipseKeyboardView.getVisibility() == View.VISIBLE) {
+                eclipseKeyboardView.bringToFront();
+            }
+            if (floatingMenuButton != null && floatingMenuButton.getVisibility() == View.VISIBLE) {
+                floatingMenuButton.bringToFront();
+            }
+            prefConfig.onscreenController = true;
+        });
+    }
+
+    public void hideEclipseVirtualController() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            eclipseVirtualControllerView.setEditMode(false);
+            eclipseVirtualControllerView.releaseAllInputs();
+            eclipseVirtualControllerView.setVisibility(View.GONE);
+            prefConfig.onscreenController = false;
+        });
+    }
+
+    public boolean isEclipseVirtualControllerVisible() {
+        return eclipseVirtualControllerView != null && eclipseVirtualControllerView.getVisibility() == View.VISIBLE;
+    }
+
+    public void toggleEclipseVirtualController() {
+        if (isEclipseVirtualControllerVisible()) {
+            hideEclipseVirtualController();
+        } else {
+            showEclipseVirtualController();
+        }
+    }
+
+    public void toggleEclipseVpadL3R3() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            boolean next = !eclipseVirtualControllerView.isShowL3R3();
+            eclipseVirtualControllerView.setShowL3R3(next);
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putBoolean(com.limelight.ui.EclipseVirtualControllerView.PREF_SHOW_L3R3, next).apply();
+            if (eclipseKeyboardView != null) {
+                eclipseKeyboardView.setL3R3Shown(next);
+            }
+            Toast.makeText(this, next ? "Botões L3/R3 visíveis" : "Botões L3/R3 ocultos", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    public boolean isEclipseVpadL3R3Visible() {
+        return eclipseVirtualControllerView != null && eclipseVirtualControllerView.isShowL3R3();
+    }
+
+    public int getEclipseVpadOpacity() {
+        return eclipseVirtualControllerView != null
+                ? eclipseVirtualControllerView.getOpacityPercent()
+                : com.limelight.ui.EclipseVirtualControllerView.DEFAULT_OPACITY_PERCENT;
+    }
+
+    public void cycleEclipseVpadOpacity() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            int[] presets = com.limelight.ui.EclipseVirtualControllerView.OPACITY_PRESETS;
+            int cur = eclipseVirtualControllerView.getOpacityPercent();
+            int idx = 0;
+            for (int i = 0; i < presets.length; i++) {
+                if (presets[i] == cur) {
+                    idx = (i + 1) % presets.length;
+                    break;
+                }
+            }
+            int next = presets[idx];
+            eclipseVirtualControllerView.setOpacityPercent(next);
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putInt(com.limelight.ui.EclipseVirtualControllerView.PREF_OPACITY, next).apply();
+        });
+    }
+
+    public int getEclipseVpadScale() {
+        return eclipseVirtualControllerView != null
+                ? eclipseVirtualControllerView.getScalePercent()
+                : com.limelight.ui.EclipseVirtualControllerView.DEFAULT_SCALE_PERCENT;
+    }
+
+    public void cycleEclipseVpadScale() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            int[] presets = com.limelight.ui.EclipseVirtualControllerView.SCALE_PRESETS;
+            int cur = eclipseVirtualControllerView.getScalePercent();
+            int idx = 0;
+            for (int i = 0; i < presets.length; i++) {
+                if (presets[i] == cur) {
+                    idx = (i + 1) % presets.length;
+                    break;
+                }
+            }
+            int next = presets[idx];
+            eclipseVirtualControllerView.setScalePercent(next);
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putInt(com.limelight.ui.EclipseVirtualControllerView.PREF_SCALE, next).apply();
+        });
+    }
+
+    public String getEclipseVpadStyleLabel() {
+        if (eclipseVirtualControllerView != null &&
+                com.limelight.ui.EclipseVirtualControllerView.STYLE_PS.equals(eclipseVirtualControllerView.getButtonStyle())) {
+            return "PlayStation";
+        }
+        return "Xbox";
+    }
+
+    public void cycleEclipseVpadStyle() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            String next = com.limelight.ui.EclipseVirtualControllerView.STYLE_PS.equals(eclipseVirtualControllerView.getButtonStyle())
+                    ? com.limelight.ui.EclipseVirtualControllerView.STYLE_XBOX
+                    : com.limelight.ui.EclipseVirtualControllerView.STYLE_PS;
+            eclipseVirtualControllerView.setButtonStyle(next);
+            android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putString(com.limelight.ui.EclipseVirtualControllerView.PREF_STYLE, next).apply();
+        });
+    }
+
+    public void startEclipseVpadEditMode() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            if (eclipseVirtualControllerView.getVisibility() != View.VISIBLE) {
+                eclipseVirtualControllerView.setVisibility(View.VISIBLE);
+            }
+            eclipseVirtualControllerView.setEditMode(true);
+            eclipseVirtualControllerView.bringToFront();
+        });
+    }
+
+    public void resetEclipseVpadLayout() {
+        runOnUiThread(() -> {
+            if (eclipseVirtualControllerView == null) return;
+            eclipseVirtualControllerView.resetLayout();
+            Toast.makeText(this, "Layout do controle restaurado", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void initkeyBoardLayoutController(){
@@ -1194,12 +1369,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     //显示隐藏虚拟手柄控制器
     public void toggleVirtualController(){
-        if (virtualController==null) {
-            initVirtualController();
-            prefConfig.onscreenController=true;
-            return;
-        }
-        prefConfig.onscreenController= virtualController.switchShowHide() != 0;
+        toggleEclipseVirtualController();
     }
 
     private void setPreferredOrientationForActivity() {
@@ -1252,9 +1422,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Set requested orientation for possible new screen size
         setPreferredOrientationForActivity();
 
-        if (virtualController != null) {
-            // Refresh layout of OSC for possible new screen size
-            virtualController.refreshLayout();
+        if (eclipseVirtualControllerView != null) {
+            eclipseVirtualControllerView.requestLayout();
+            eclipseVirtualControllerView.invalidate();
         }
 
         if(keyBoardController != null){
@@ -1282,8 +1452,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     overlayToggleButton.setVisibility(View.GONE);
                 }
 
-                if (virtualController != null) {
-                    virtualController.hide();
+                eclipseVpadVisibleBeforePip = isEclipseVirtualControllerVisible();
+                if (eclipseVirtualControllerView != null) {
+                    eclipseVirtualControllerView.releaseAllInputs();
+                    eclipseVirtualControllerView.setVisibility(View.GONE);
                 }
 
                 if (keyBoardController != null && keyBoardController.shown) {
@@ -1318,8 +1490,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 // Restore overlays to previous state when leaving PiP
 
-                if (virtualController != null) {
-                    virtualController.show();
+                if (eclipseVpadVisibleBeforePip && eclipseVirtualControllerView != null) {
+                    eclipseVirtualControllerView.setVisibility(View.VISIBLE);
                 }
 
                 if (keyBoardController != null && keyBoardController.shown) {
@@ -1842,8 +2014,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
 
-        if (virtualController != null) {
-            virtualController.hide();
+        if (eclipseVirtualControllerView != null) {
+            eclipseVirtualControllerView.releaseAllInputs();
+            eclipseVirtualControllerView.setVisibility(View.GONE);
         }
         if (keyBoardController != null) {
             keyBoardController.hide();
@@ -3166,10 +3339,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (eventSource == InputDevice.SOURCE_TOUCHPAD) {
                     return handleTouchInput(event, trackpadContextMap, false);
                 } else {
-                    if (virtualController != null &&
-                            (virtualController.getControllerMode() == VirtualController.ControllerMode.MoveButtons ||
-                                    virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons)) {
-                        // Ignore presses when the virtual controller is being configured
+                    if (eclipseVirtualControllerView != null && eclipseVirtualControllerView.isEditMode()) {
+                        // Ignore presses when the virtual controller is being repositioned
                         return true;
                     }
 
@@ -4050,6 +4221,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (eclipseKeyboardView.getVisibility() == View.VISIBLE) {
                 hideEclipseKeyboard();
             } else {
+                if (eclipseVirtualControllerView != null) {
+                    eclipseVirtualControllerView.releaseAllInputs();
+                    eclipseKeyboardView.setL3R3Shown(eclipseVirtualControllerView.isShowL3R3());
+                }
                 eclipseKeyboardView.resetModifiers();
                 eclipseKeyboardView.setVisibility(View.VISIBLE);
                 eclipseKeyboardView.bringToFront();

@@ -155,6 +155,21 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         ctl.addView(switchRow("Som também no PC", K_HOST_AUDIO, false, false));
         content.addView(ctl);
 
+        header("CONTROLE VIRTUAL (TOQUE)");
+        LinearLayout vpad = card();
+        vpad.addView(switchRow("Controle virtual na tela", "checkbox_show_onscreen_controls", false, true));
+        vpad.addView(switchRow("Ocultar ao conectar controle físico", "checkbox_hide_osc_when_has_gamepad", true, true));
+        vpad.addView(switchRow("Mostrar botões L3 e R3",
+                com.limelight.ui.EclipseVirtualControllerView.PREF_SHOW_L3R3, false, true));
+        vpad.addView(switchRow("Vibração tátil", "checkbox_vibrate_osc", true, true));
+        vpad.addView(label("Opacidade"));
+        vpad.addView(vpadOpacitySegments());
+        vpad.addView(label("Tamanho"));
+        vpad.addView(vpadScaleSegments());
+        vpad.addView(label("Estilo dos botões"));
+        vpad.addView(vpadStyleSegments());
+        content.addView(vpad);
+
         LinearLayout more = card();
         more.addView(switchRow("Abrir direto no PC (quando só há um)", com.limelight.PcView.PREF_OPEN_SINGLE_PC, true, true));
         more.addView(switchRow("Verificar atualizações ao abrir",
@@ -428,6 +443,56 @@ public class PcCloudSettingsActivity extends AppCompatActivity {
         }
         return segmented(labels, selected, idx -> {
             prefs.edit().putInt(K_OVERLAY_SCALE, presets[idx]).apply();
+            render();
+        });
+    }
+
+    private View vpadOpacitySegments() {
+        int[] presets = com.limelight.ui.EclipseVirtualControllerView.OPACITY_PRESETS;
+        int current = prefs.getInt(com.limelight.ui.EclipseVirtualControllerView.PREF_OPACITY,
+                com.limelight.ui.EclipseVirtualControllerView.DEFAULT_OPACITY_PERCENT);
+        String[] labels = new String[presets.length];
+        int selected = 2;
+        for (int i = 0; i < presets.length; i++) {
+            labels[i] = presets[i] + "%";
+            if (presets[i] == current) {
+                selected = i;
+            }
+        }
+        return segmented(labels, selected, idx -> {
+            prefs.edit().putInt(com.limelight.ui.EclipseVirtualControllerView.PREF_OPACITY, presets[idx]).apply();
+            render();
+        });
+    }
+
+    private View vpadScaleSegments() {
+        int[] presets = com.limelight.ui.EclipseVirtualControllerView.SCALE_PRESETS;
+        int current = prefs.getInt(com.limelight.ui.EclipseVirtualControllerView.PREF_SCALE,
+                com.limelight.ui.EclipseVirtualControllerView.DEFAULT_SCALE_PERCENT);
+        String[] labels = new String[presets.length];
+        int selected = 2;
+        for (int i = 0; i < presets.length; i++) {
+            labels[i] = presets[i] + "%";
+            if (presets[i] == current) {
+                selected = i;
+            }
+        }
+        return segmented(labels, selected, idx -> {
+            prefs.edit().putInt(com.limelight.ui.EclipseVirtualControllerView.PREF_SCALE, presets[idx]).apply();
+            render();
+        });
+    }
+
+    private View vpadStyleSegments() {
+        String[] values = {
+                com.limelight.ui.EclipseVirtualControllerView.STYLE_XBOX,
+                com.limelight.ui.EclipseVirtualControllerView.STYLE_PS
+        };
+        String[] labels = {"Xbox", "PlayStation"};
+        String current = prefs.getString(com.limelight.ui.EclipseVirtualControllerView.PREF_STYLE, values[0]);
+        int selected = values[1].equals(current) ? 1 : 0;
+        return segmented(labels, selected, idx -> {
+            prefs.edit().putString(com.limelight.ui.EclipseVirtualControllerView.PREF_STYLE, values[idx]).apply();
             render();
         });
     }

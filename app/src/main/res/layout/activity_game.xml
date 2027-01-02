@@ -100,6 +100,14 @@
 
     </LinearLayout>
 
+    <!-- Eclipse modern translucent virtual controller -->
+    <com.limelight.ui.EclipseVirtualControllerView
+        android:id="@+id/eclipseVirtualControllerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="9000dp"
+        android:visibility="gone" />
+
     <!-- Floating Menu Button -->
     <ImageButton
         android:id="@+id/floatingMenuButton"

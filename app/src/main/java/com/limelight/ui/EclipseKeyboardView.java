@@ -22,6 +22,7 @@ public class EclipseKeyboardView extends View {
     public interface Listener {
         void onSendKeys(short[] keys);
         void onClose();
+        void onToggleL3R3();
     }
 
     private static final int MOD_SHIFT = 1;
@@ -199,6 +200,8 @@ public class EclipseKeyboardView extends View {
     private int selectedIndex = 29; // 'q' initially
     private int pressedIndex = -1;
     private int modMask = 0;
+    private boolean l3r3Shown = false;
+    private final RectF l3r3PillRect = new RectF();
     private float density = 1f;
 
     public EclipseKeyboardView(Context context) {
@@ -230,6 +233,13 @@ public class EclipseKeyboardView extends View {
 
     public void setListener(Listener listener) {
         this.listener = listener;
+    }
+
+    public void setL3R3Shown(boolean shown) {
+        if (this.l3r3Shown != shown) {
+            this.l3r3Shown = shown;
+            invalidate();
+        }
     }
 
     public void resetModifiers() {
@@ -415,11 +425,28 @@ public class EclipseKeyboardView extends View {
         pillX = drawModPill(canvas, "CTRL", (modMask & MOD_CTRL) != 0, pillX, panelRect.top + dp(7));
         drawModPill(canvas, "ALT", (modMask & MOD_ALT) != 0, pillX, panelRect.top + dp(7));
 
-        // Right hint
+        // Right hint + clickable L3/R3 toggle pill
+        textPaint.setTextSize(dp(8.8f));
+        String l3r3Label = l3r3Shown ? "L3·R3: ON" : "L3·R3: OFF";
+        float pillW = textPaint.measureText(l3r3Label) + dp(14);
+        float pillH = dp(17);
+        float pillTop = panelRect.top + dp(5.5f);
+        float pillRight = panelRect.right - dp(12);
+        l3r3PillRect.set(pillRight - pillW, pillTop, pillRight, pillTop + pillH);
+        fillPaint.setColor(l3r3Shown ? COL_MOD_ON_BG : COL_FUNC_BG);
+        canvas.drawRoundRect(l3r3PillRect, dp(7), dp(7), fillPaint);
+        strokePaint.setColor(l3r3Shown ? COL_MOD_ON_BORDER : COL_FUNC_BORDER);
+        strokePaint.setStrokeWidth(dp(1f));
+        canvas.drawRoundRect(l3r3PillRect, dp(7), dp(7), strokePaint);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setColor(l3r3Shown ? COL_MOD_ON_TEXT : COL_FUNC_TEXT);
+        Paint.FontMetrics lfm = textPaint.getFontMetrics();
+        canvas.drawText(l3r3Label, l3r3PillRect.centerX(), l3r3PillRect.centerY() - (lfm.ascent + lfm.descent) / 2f, textPaint);
+
         textPaint.setTextAlign(Paint.Align.RIGHT);
         textPaint.setColor(COL_HINT_TEXT);
         textPaint.setTextSize(dp(9.5f));
-        canvas.drawText("Toque ou D-pad · A enviar · B fechar", panelRect.right - dp(12), headerY, textPaint);
+        canvas.drawText("Toque ou D-pad · A enviar · B fechar", l3r3PillRect.left - dp(10), headerY, textPaint);
 
         // Draw all 77 keys
         textPaint.setTextAlign(Paint.Align.CENTER);
@@ -530,6 +557,12 @@ public class EclipseKeyboardView extends View {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 if (panelRect.contains(x, y)) {
+                    if (l3r3PillRect.contains(x, y)) {
+                        if (listener != null) {
+                            listener.onToggleL3R3();
+                        }
+                        return true;
+                    }
                     if (idx >= 0) {
                         selectedIndex = idx;
                         pressedIndex = idx;
